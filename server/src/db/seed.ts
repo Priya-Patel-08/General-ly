@@ -1,0 +1,422 @@
+import crypto from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
+import { getDb } from './client.js';
+import { runMigrations } from './migrate.js';
+import { hashPassword } from '../middleware/auth.js';
+
+interface CatalogSeed {
+  canonical: string;
+  en: string;
+  hi: string;
+  category: string;
+  unit: string;
+  packSize: number;
+  basePrice: number;
+  brand: string;
+  aliases: string[];
+  gst: number;
+}
+
+export const CATALOG_PRODUCTS: CatalogSeed[] = [
+  { canonical: 'wheat flour', en: 'Aashirvaad Shudh Chakki Atta', hi: 'आशीर्वाद आटा', category: 'Flours & Grains', unit: 'kg', packSize: 1, basePrice: 46, brand: 'Aashirvaad', aliases: ['aata', 'atta', 'gehu aata', 'wheat flour'], gst: 0 },
+  { canonical: 'gram flour (besan)', en: 'Fortune Chana Besan', hi: 'बेसन', category: 'Flours & Grains', unit: 'g', packSize: 500, basePrice: 54, brand: 'Fortune', aliases: ['besan', 'gram flour'], gst: 0 },
+  { canonical: 'refined flour (maida)', en: 'Rajdhani Maida', hi: 'मैदा', category: 'Flours & Grains', unit: 'g', packSize: 500, basePrice: 32, brand: 'Rajdhani', aliases: ['maida', 'refined flour'], gst: 0 },
+  { canonical: 'semolina (suji)', en: 'Rajdhani Bombay Suji', hi: 'सूजी / रवा', category: 'Flours & Grains', unit: 'g', packSize: 500, basePrice: 36, brand: 'Rajdhani', aliases: ['suji', 'sooji', 'rava', 'semolina'], gst: 0 },
+  { canonical: 'flattened rice (poha)', en: 'Tata Sampann Thick Poha', hi: 'पोहा', category: 'Flours & Grains', unit: 'g', packSize: 500, basePrice: 44, brand: 'Tata', aliases: ['poha', 'chiwda', 'flattened rice'], gst: 0 },
+  { canonical: 'basmati rice', en: 'India Gate Basmati Rice', hi: 'बासमती चावल', category: 'Flours & Grains', unit: 'kg', packSize: 1, basePrice: 92, brand: 'India Gate', aliases: ['chawal', 'rice', 'basmati'], gst: 0 },
+  { canonical: 'toor dal', en: 'Tata Sampann Toor Dal', hi: 'तूर / अरहर दाल', category: 'Pulses & Lentils', unit: 'kg', packSize: 1, basePrice: 158, brand: 'Tata', aliases: ['toor dal', 'arhar dal', 'dal', 'daal'], gst: 0 },
+  { canonical: 'moong dal', en: 'Tata Sampann Yellow Moong Dal', hi: 'मूंग दाल', category: 'Pulses & Lentils', unit: 'g', packSize: 500, basePrice: 74, brand: 'Tata', aliases: ['moong dal', 'mung dal'], gst: 0 },
+  { canonical: 'masoor dal', en: 'Organic Masoor Dal', hi: 'मसूर दाल', category: 'Pulses & Lentils', unit: 'g', packSize: 500, basePrice: 68, brand: 'Natureland', aliases: ['masoor dal'], gst: 0 },
+  { canonical: 'chana dal', en: 'Fortune Chana Dal', hi: 'चना दाल', category: 'Pulses & Lentils', unit: 'g', packSize: 500, basePrice: 62, brand: 'Fortune', aliases: ['chana dal'], gst: 0 },
+  { canonical: 'rajma', en: 'Kashmiri Red Rajma', hi: 'राजमा', category: 'Pulses & Lentils', unit: 'g', packSize: 500, basePrice: 88, brand: 'Tata', aliases: ['rajma', 'kidney beans'], gst: 0 },
+  { canonical: 'kabuli chana', en: 'Kabuli Chana', hi: 'काबुली चना / छोले', category: 'Pulses & Lentils', unit: 'g', packSize: 500, basePrice: 82, brand: 'Tata', aliases: ['chole', 'kabuli chana', 'chickpeas'], gst: 0 },
+  { canonical: 'cooking oil', en: 'Fortune Sunlite Refined Oil', hi: 'खाना पकाने का तेल', category: 'Oils & Ghee', unit: 'litre', packSize: 1, basePrice: 145, brand: 'Fortune', aliases: ['tel', 'cooking oil', 'refined oil', 'sunflower oil'], gst: 5 },
+  { canonical: 'mustard oil', en: 'Dhara Kachi Ghani Mustard Oil', hi: 'सरसों का तेल', category: 'Oils & Ghee', unit: 'litre', packSize: 1, basePrice: 162, brand: 'Dhara', aliases: ['sarso tel', 'mustard oil', 'tel'], gst: 5 },
+  { canonical: 'ghee', en: 'Amul Pure Cow Ghee', hi: 'देसी घी', category: 'Oils & Ghee', unit: 'ml', packSize: 500, basePrice: 315, brand: 'Amul', aliases: ['ghee', 'desi ghee'], gst: 12 },
+  { canonical: 'sugar', en: 'Uttam Sulphurless Sugar', hi: 'चीनी', category: 'Essentials', unit: 'g', packSize: 500, basePrice: 26, brand: 'Uttam', aliases: ['cheeni', 'chini', 'shakkar', 'sugar'], gst: 0 },
+  { canonical: 'jaggery', en: 'Organic Kolhapuri Jaggery', hi: 'गुड़', category: 'Essentials', unit: 'g', packSize: 500, basePrice: 48, brand: 'Patanjali', aliases: ['gud', 'jaggery'], gst: 0 },
+  { canonical: 'salt', en: 'Tata Iodized Salt', hi: 'टाटा नमक', category: 'Essentials', unit: 'packet', packSize: 1, basePrice: 28, brand: 'Tata', aliases: ['namak', 'salt', 'tata namak'], gst: 0 },
+  { canonical: 'eggs', en: 'Farm Fresh White Eggs', hi: 'अंडे', category: 'Dairy & Eggs', unit: 'piece', packSize: 1, basePrice: 8, brand: 'FarmFresh', aliases: ['ande', 'anda', 'egg', 'eggs'], gst: 0 },
+  { canonical: 'milk', en: 'Amul Taaza Toned Milk', hi: 'अमूल दूध', category: 'Dairy & Eggs', unit: 'litre', packSize: 1, basePrice: 56, brand: 'Amul', aliases: ['doodh', 'milk'], gst: 0 },
+  { canonical: 'curd', en: 'Mother Dairy Classic Dahi', hi: 'दही', category: 'Dairy & Eggs', unit: 'packet', packSize: 1, basePrice: 35, brand: 'Mother Dairy', aliases: ['dahi', 'curd'], gst: 0 },
+  { canonical: 'paneer', en: 'Amul Malai Paneer', hi: 'पनीर', category: 'Dairy & Eggs', unit: 'g', packSize: 200, basePrice: 92, brand: 'Amul', aliases: ['paneer', 'cottage cheese'], gst: 5 },
+  { canonical: 'butter', en: 'Amul Pasteurised Butter', hi: 'अमूल मक्खन', category: 'Dairy & Eggs', unit: 'g', packSize: 100, basePrice: 58, brand: 'Amul', aliases: ['makkhan', 'butter'], gst: 12 },
+  { canonical: 'turmeric powder', en: 'MDH Haldi Powder', hi: 'हल्दी पाउडर', category: 'Spices', unit: 'g', packSize: 100, basePrice: 34, brand: 'MDH', aliases: ['haldi', 'turmeric powder', 'turmeric'], gst: 5 },
+  { canonical: 'red chilli powder', en: 'Everest Tikhalal Chilli Powder', hi: 'लाल मिर्च पाउडर', category: 'Spices', unit: 'g', packSize: 100, basePrice: 44, brand: 'Everest', aliases: ['lal mirch', 'mirch', 'red chilli powder'], gst: 5 },
+  { canonical: 'coriander powder', en: 'Catch Dhania Powder', hi: 'धनिया पाउडर', category: 'Spices', unit: 'g', packSize: 100, basePrice: 32, brand: 'Catch', aliases: ['dhaniya', 'dhania', 'coriander powder'], gst: 5 },
+  { canonical: 'cumin seeds', en: 'Tata Sampann Whole Jeera', hi: 'जीरा', category: 'Spices', unit: 'g', packSize: 100, basePrice: 64, brand: 'Tata', aliases: ['jeera', 'cumin seeds'], gst: 5 },
+  { canonical: 'garam masala', en: 'MDH Garam Masala', hi: 'गरम मसाला', category: 'Spices', unit: 'packet', packSize: 1, basePrice: 48, brand: 'MDH', aliases: ['garam masala'], gst: 5 },
+  { canonical: 'tea leaves', en: 'Brooke Bond Red Label Tea', hi: 'चाय पत्ती', category: 'Beverages', unit: 'g', packSize: 250, basePrice: 132, brand: 'Red Label', aliases: ['chai patti', 'chai', 'tea leaves', 'tea'], gst: 5 },
+  { canonical: 'instant coffee', en: 'Nescafe Classic Coffee', hi: 'कॉफी', category: 'Beverages', unit: 'g', packSize: 50, basePrice: 175, brand: 'Nescafe', aliases: ['coffee', 'instant coffee'], gst: 18 },
+  { canonical: 'biscuits', en: 'Parle-G Gold Biscuits', hi: 'पारले-जी बिस्कुट', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 10, brand: 'Parle-G', aliases: ['biscuit', 'biscuits', 'biskut', 'parle-g'], gst: 18 },
+  { canonical: 'butter biscuits', en: 'Britannia Good Day Cashew', hi: 'गुड डे बिस्कुट', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 25, brand: 'Britannia', aliases: ['good day', 'biscuits'], gst: 18 },
+  { canonical: 'instant noodles', en: 'Maggi 2-Minute Masala Noodles', hi: 'मैगी नूडल्स', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 14, brand: 'Maggi', aliases: ['maggi', 'noodles', 'instant noodles'], gst: 12 },
+  { canonical: 'bread', en: 'Britannia Whole Wheat Bread', hi: 'ब्रेड', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 45, brand: 'Britannia', aliases: ['bread', 'brown bread', 'pav'], gst: 0 },
+  { canonical: 'namkeen', en: 'Haldiram Aloo Bhujia', hi: 'नमकीन / भुजिया', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 55, brand: 'Haldiram', aliases: ['namkeen', 'bhujia', 'bhujiya'], gst: 12 },
+  { canonical: 'soya chunks', en: 'Nutrela Soya Chunks', hi: 'सोया बड़ी', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 52, brand: 'Nutrela', aliases: ['soya chunks', 'nutrela', 'soya'], gst: 12 },
+  { canonical: 'tomato ketchup', en: 'Kissan Fresh Tomato Ketchup', hi: 'टमाटर केचप', category: 'Condiments', unit: 'bottle', packSize: 1, basePrice: 125, brand: 'Kissan', aliases: ['tomato ketchup', 'sauce', 'ketchup'], gst: 12 },
+  { canonical: 'mixed fruit jam', en: 'Kissan Mixed Fruit Jam', hi: 'जैम', category: 'Condiments', unit: 'bottle', packSize: 1, basePrice: 145, brand: 'Kissan', aliases: ['jam', 'fruit jam'], gst: 12 },
+  { canonical: 'potato', en: 'Fresh Pahadi Potato', hi: 'आलू', category: 'Fruits & Vegetables', unit: 'kg', packSize: 1, basePrice: 34, brand: 'Local Farm', aliases: ['aloo', 'alu', 'potato'], gst: 0 },
+  { canonical: 'onion', en: 'Fresh Nashik Red Onion', hi: 'प्याज', category: 'Fruits & Vegetables', unit: 'kg', packSize: 1, basePrice: 42, brand: 'Local Farm', aliases: ['pyaz', 'pyaaz', 'onion'], gst: 0 },
+  { canonical: 'tomato', en: 'Fresh Hybrid Tomato', hi: 'टमाटर', category: 'Fruits & Vegetables', unit: 'kg', packSize: 1, basePrice: 48, brand: 'Local Farm', aliases: ['tamatar', 'tomato'], gst: 0 },
+  { canonical: 'ginger', en: 'Fresh Ginger (Adrak)', hi: 'अदरक', category: 'Fruits & Vegetables', unit: 'g', packSize: 250, basePrice: 38, brand: 'Local Farm', aliases: ['adrak', 'ginger'], gst: 0 },
+  { canonical: 'garlic', en: 'Fresh Garlic (Lehsun)', hi: 'लहसुन', category: 'Fruits & Vegetables', unit: 'g', packSize: 250, basePrice: 45, brand: 'Local Farm', aliases: ['lehsun', 'lahsun', 'garlic'], gst: 0 },
+  { canonical: 'banana', en: 'Fresh Robusta Banana', hi: 'केला', category: 'Fruits & Vegetables', unit: 'dozen', packSize: 1, basePrice: 60, brand: 'Local Farm', aliases: ['kela', 'banana'], gst: 0 },
+  { canonical: 'apple', en: 'Shimla Royal Apple', hi: 'सेब', category: 'Fruits & Vegetables', unit: 'kg', packSize: 1, basePrice: 165, brand: 'Local Farm', aliases: ['seb', 'apple'], gst: 0 },
+  { canonical: 'bath soap', en: 'Dettol Original Bath Soap', hi: 'नहाने का साबुन', category: 'Personal & Home Care', unit: 'piece', packSize: 1, basePrice: 38, brand: 'Dettol', aliases: ['sabun', 'soap', 'bath soap'], gst: 18 },
+  { canonical: 'detergent powder', en: 'Surf Excel Easy Wash', hi: 'सर्फ पाउडर', category: 'Personal & Home Care', unit: 'kg', packSize: 1, basePrice: 132, brand: 'Surf Excel', aliases: ['detergent', 'surf', 'detergent powder', 'washing powder'], gst: 18 },
+  { canonical: 'dishwash bar', en: 'Vim Dishwash Bar', hi: 'बर्तन साबुन (विम)', category: 'Personal & Home Care', unit: 'piece', packSize: 1, basePrice: 20, brand: 'Vim', aliases: ['dishwash', 'vim', 'bartan sabun'], gst: 18 },
+  { canonical: 'toothpaste', en: 'Colgate Strong Teeth Paste', hi: 'कोलगेट टूथपेस्ट', category: 'Personal & Home Care', unit: 'piece', packSize: 1, basePrice: 68, brand: 'Colgate', aliases: ['toothpaste', 'colgate', 'paste'], gst: 18 },
+  { canonical: 'shampoo', en: 'Clinic Plus Strong Shampoo', hi: 'शैम्पू', category: 'Personal & Home Care', unit: 'bottle', packSize: 1, basePrice: 115, brand: 'Clinic Plus', aliases: ['shampoo'], gst: 18 },
+  { canonical: 'incense sticks', en: 'Mangaldeep Sandal Agarbatti', hi: 'अगरबत्ती', category: 'Pooja & Misc', unit: 'packet', packSize: 1, basePrice: 25, brand: 'Mangaldeep', aliases: ['agarbatti', 'incense sticks'], gst: 5 },
+  { canonical: 'matchbox', en: 'Ship Safety Matchbox (Pack of 5)', hi: 'माचिस', category: 'Pooja & Misc', unit: 'packet', packSize: 1, basePrice: 15, brand: 'Ship', aliases: ['matchbox', 'machis'], gst: 12 },
+];
+
+export const SAMPLE_VOICE_SENTENCES = [
+  {
+    label: 'Hinglish Weekly Ration',
+    language: 'hi-en',
+    text: '2 kilo aata, 1 litre tel, paanch sau gram cheeni aur 6 ande chahiye',
+  },
+  {
+    label: 'Hindi Breakfast & Chai',
+    language: 'hi',
+    text: 'एक लीटर दूध, 2 पैकेट ब्रेड, 250 ग्राम चाय पत्ती और 100 ग्राम मक्खन',
+  },
+  {
+    label: 'Branded Hinglish Quick Order',
+    language: 'hi-en',
+    text: 'Ek packet Tata namak, aadha kilo toor dal, 2 packet Maggi aur 1 kilo Surf Excel',
+  },
+  {
+    label: 'Budget Mode Example',
+    language: 'hi-en',
+    text: 'Rs 1500 mein mahine ka rashan',
+  },
+];
+
+export function seedDatabase(db: DatabaseSync = getDb()): void {
+  // Deterministic UUIDs for predictable demo experience (2 buyers, 4 shopkeepers, 1 admin)
+  const customerId = '11111111-1111-4111-8111-111111111101';
+  const buyer2Id = '11111111-1111-4111-8111-111111111102';
+  const shopkeeper1Id = '22222222-2222-4222-8222-222222222201';
+  const shopkeeper2Id = '22222222-2222-4222-8222-222222222202';
+  const shopkeeper3Id = '22222222-2222-4222-8222-222222222203';
+  const shopkeeper4Id = '22222222-2222-4222-8222-222222222204';
+  const adminId = '33333333-3333-4333-8333-333333333301';
+
+  const demoPwHash = hashPassword('password123');
+  const insertUser = db.prepare(
+    'INSERT OR IGNORE INTO users (id, phone, email, password_hash, name, role, preferred_language) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  );
+  insertUser.run(customerId, '+919876543210', 'priya@voicekirana.in', demoPwHash, 'Priya Verma', 'buyer', 'hi-en');
+  insertUser.run(buyer2Id, '+919876500002', 'amit@voicekirana.in', demoPwHash, 'Amit Kulkarni', 'buyer', 'hi');
+  insertUser.run(shopkeeper1Id, '+919811111111', 'gupta@voicekirana.in', demoPwHash, 'Ramesh Gupta', 'shopkeeper', 'hi');
+  insertUser.run(shopkeeper2Id, '+919822222222', 'bansal@voicekirana.in', demoPwHash, 'Suresh Bansal', 'shopkeeper', 'hi-en');
+  insertUser.run(shopkeeper3Id, '+919833333333', 'azad@voicekirana.in', demoPwHash, 'Imran Khan', 'shopkeeper', 'hi-en');
+  insertUser.run(shopkeeper4Id, '+919844444444', 'meena@voicekirana.in', demoPwHash, 'Meena Devi', 'shopkeeper', 'hi');
+  insertUser.run(adminId, '+919999999999', 'admin@voicekirana.in', demoPwHash, 'Platform Admin', 'admin', 'en');
+
+  // Buyer profiles & default addresses
+  const insertAddress = db.prepare(
+    'INSERT OR IGNORE INTO addresses (id, user_id, label, address_line, landmark, lat, lng, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, 1)'
+  );
+  insertAddress.run(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+    customerId,
+    'Home',
+    'B-42, Lajpat Nagar II, New Delhi',
+    'Near Central Market Park',
+    28.5677,
+    77.2433
+  );
+  insertAddress.run(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+    buyer2Id,
+    'Home',
+    '19, Amar Colony Market, New Delhi',
+    'Opposite Mother Dairy Booth',
+    28.5621,
+    77.2481
+  );
+
+  const insertBuyerProfile = db.prepare(
+    'INSERT OR IGNORE INTO buyer_profiles (user_id, default_address_line, landmark, lat, lng) VALUES (?, ?, ?, ?, ?)'
+  );
+  insertBuyerProfile.run(customerId, 'B-42, Lajpat Nagar II, New Delhi', 'Near Central Market Park', 28.5677, 77.2433);
+  insertBuyerProfile.run(buyer2Id, '19, Amar Colony Market, New Delhi', 'Opposite Mother Dairy Booth', 28.5621, 77.2481);
+
+  const stores = [
+    {
+      id: 'ssssssss-ssss-4sss-8sss-sssssssssss1',
+      ownerId: shopkeeper1Id,
+      name: 'Gupta Kirana & General Store',
+      address: 'Shop 14, Block C Market, Lajpat Nagar II',
+      phone: '+919811111111',
+      lat: 28.5692,
+      lng: 77.2451,
+      hours: '07:00 - 22:30',
+      deliveryAvailable: 1,
+      pickupAvailable: 1,
+      radiusKm: 3.5,
+      fee: 15,
+      minOrder: 100,
+      langs: '["hi","en","hi-en"]',
+      rating: 4.8,
+      totalRatings: 214,
+      approval: 'approved',
+      priceFactor: 1.0,
+    },
+    {
+      id: 'ssssssss-ssss-4sss-8sss-sssssssssss2',
+      ownerId: shopkeeper2Id,
+      name: 'Bansal Super Kirana Mart',
+      address: 'E-9, Amar Colony Main Road, New Delhi',
+      phone: '+919822222222',
+      lat: 28.5615,
+      lng: 77.2495,
+      hours: '08:00 - 23:00',
+      deliveryAvailable: 1,
+      pickupAvailable: 1,
+      radiusKm: 4.0,
+      fee: 20,
+      minOrder: 150,
+      langs: '["hi","en","hi-en","pa"]',
+      rating: 4.6,
+      totalRatings: 162,
+      approval: 'approved',
+      priceFactor: 0.96, // slightly cheaper!
+    },
+    {
+      id: 'ssssssss-ssss-4sss-8sss-sssssssssss3',
+      ownerId: shopkeeper3Id,
+      name: 'Azad Fresh Provision Store',
+      address: '21, Garhi Main Bazaar, East of Kailash',
+      phone: '+919833333333',
+      lat: 28.5562,
+      lng: 77.2512,
+      hours: '06:30 - 22:00',
+      deliveryAvailable: 1,
+      pickupAvailable: 1,
+      radiusKm: 3.0,
+      fee: 10,
+      minOrder: 80,
+      langs: '["hi","ur","en","hi-en"]',
+      rating: 4.7,
+      totalRatings: 98,
+      approval: 'approved',
+      priceFactor: 1.03,
+    },
+    {
+      id: 'ssssssss-ssss-4sss-8sss-sssssssssss4',
+      ownerId: shopkeeper4Id,
+      name: 'Shanti Nagar Fresh Kirana (Pending)',
+      address: 'Plot 7, Shanti Market, South Extension',
+      phone: '+919844444444',
+      lat: 28.5731,
+      lng: 77.2241,
+      hours: '07:30 - 21:30',
+      deliveryAvailable: 1,
+      pickupAvailable: 1,
+      radiusKm: 2.5,
+      fee: 20,
+      minOrder: 100,
+      langs: '["hi","hi-en"]',
+      rating: 4.5,
+      totalRatings: 12,
+      approval: 'pending',
+      priceFactor: 1.0,
+    },
+  ];
+
+  const insertStore = db.prepare(`
+    INSERT OR IGNORE INTO stores (
+      id, owner_id, name, address, phone, lat, lng, opening_hours,
+      is_open, delivery_available, pickup_available, delivery_radius_km,
+      delivery_fee, min_order_amount, languages_json, rating, total_ratings, approval_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const s of stores) {
+    insertStore.run(
+      s.id,
+      s.ownerId,
+      s.name,
+      s.address,
+      s.phone,
+      s.lat,
+      s.lng,
+      s.hours,
+      s.deliveryAvailable,
+      s.pickupAvailable,
+      s.radiusKm,
+      s.fee,
+      s.minOrder,
+      s.langs,
+      s.rating,
+      s.totalRatings,
+      s.approval
+    );
+
+    db.prepare(
+      'INSERT OR IGNORE INTO shopkeeper_profiles (user_id, store_id, gst_number, verification_status) VALUES (?, ?, ?, ?)'
+    ).run(
+      s.ownerId,
+      s.id,
+      s.approval === 'approved' ? `07AABCU9603R1Z${s.ownerId.slice(-1)}` : null,
+      s.approval === 'pending' ? 'pending_verification' : s.approval
+    );
+  }
+
+  // Insert 52 catalog products
+  const insertCatalog = db.prepare(`
+    INSERT OR IGNORE INTO products_catalog (
+      id, canonical_name, display_name_en, display_name_hi, category,
+      default_unit, aliases_json, keywords_text, gst_rate
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const catalogIds = new Map<string, string>();
+  CATALOG_PRODUCTS.forEach((p, idx) => {
+    const id = `cccccccc-cccc-4ccc-8ccc-${String(idx + 1).padStart(12, '0')}`;
+    catalogIds.set(p.canonical, id);
+    insertCatalog.run(
+      id,
+      p.canonical,
+      p.en,
+      p.hi,
+      p.category,
+      p.unit,
+      JSON.stringify(p.aliases),
+      `${p.canonical} ${p.en} ${p.brand} ${p.aliases.join(' ')}`,
+      p.gst
+    );
+  });
+
+  // Populate ~50 products for each of the 3 approved stores (plus alternate brands for out-of-stock testing)
+  const existingInvCount = (db.prepare('SELECT COUNT(*) AS cnt FROM store_inventory').get() as { cnt: number }).cnt;
+  if (existingInvCount === 0) {
+    const insertInv = db.prepare(`
+      INSERT INTO store_inventory (
+        id, store_id, product_id, sku_name, brand, category, pack_size, unit, price, stock_qty, in_stock, aliases_text
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    stores.slice(0, 3).forEach((store, storeIdx) => {
+      CATALOG_PRODUCTS.forEach((p, prodIdx) => {
+        const price = Math.max(5, Math.round(p.basePrice * store.priceFactor));
+        let stockQty = 25 + ((prodIdx * 7 + storeIdx * 5) % 40);
+        let inStock = 1;
+
+        // Intentional realistic stock differences across stores for demoing comparison & alternatives:
+        // Store 1 (Gupta): Eggs only 4 left (partial for "6 ande"), Sugar out of stock? No, keep Store 1 mostly full,
+        // Store 2 (Bansal): Wheat flour (aata) out of stock (with Rajdhani Chakki Atta alternative!), Sugar cheaper
+        // Store 3 (Azad): Cooking oil (Fortune) out of stock (with Dhara Mustard Oil alternative!)
+        if (storeIdx === 0 && p.canonical === 'eggs') {
+          stockQty = 4; // partial availability when customer asks for 6!
+        }
+        if (storeIdx === 1 && p.canonical === 'wheat flour') {
+          stockQty = 0;
+          inStock = 0;
+        }
+        if (storeIdx === 2 && p.canonical === 'cooking oil') {
+          stockQty = 0;
+          inStock = 0;
+        }
+
+        insertInv.run(
+          crypto.randomUUID(),
+          store.id,
+          catalogIds.get(p.canonical) || null,
+          p.en,
+          p.brand,
+          p.category,
+          p.packSize,
+          p.unit,
+          price,
+          stockQty,
+          inStock,
+          `${p.canonical} ${p.aliases.join(' ')}`
+        );
+      });
+
+      // Add 2 extra alternative-brand SKUs per store so alternatives are always rich
+      insertInv.run(
+        crypto.randomUUID(),
+        store.id,
+        catalogIds.get('wheat flour') || null,
+        'Patanjali Whole Wheat Chakki Atta',
+        'Patanjali',
+        'Flours & Grains',
+        1,
+        'kg',
+        42,
+        18,
+        1,
+        'wheat flour aata atta chakki atta'
+      );
+      insertInv.run(
+        crypto.randomUUID(),
+        store.id,
+        catalogIds.get('cooking oil') || null,
+        'Saffola Gold Blended Oil',
+        'Saffola',
+        'Oils & Ghee',
+        1,
+        'litre',
+        168,
+        15,
+        1,
+        'cooking oil tel refined oil'
+      );
+    });
+  }
+
+  // Seed one completed historical order so "Repeat Order" and "Demand Insights" work out of the box
+  const existingOrders = (db.prepare('SELECT COUNT(*) AS cnt FROM orders').get() as { cnt: number }).cnt;
+  if (existingOrders === 0) {
+    const pastOrderId = 'oooooooo-oooo-4ooo-8ooo-ooooooooooo1';
+    db.prepare(`
+      INSERT INTO orders (
+        id, order_number, customer_id, store_id, status, fulfillment_type,
+        delivery_address, subtotal, tax_amount, delivery_fee, final_total,
+        bill_confirmed, payment_status, payment_method, created_at
+      ) VALUES (?, 'VK-2610042', ?, ?, 'completed', 'delivery',
+        'B-42, Lajpat Nagar II, New Delhi', 362, 9.05, 15, 386.05,
+        1, 'paid', 'upi', datetime('now', '-2 days'))
+    `).run(pastOrderId, customerId, stores[0].id);
+
+    const insertPastItem = db.prepare(`
+      INSERT INTO order_items (id, order_id, item_name, requested_qty, confirmed_qty, unit, unit_price, line_total, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'available')
+    `);
+    insertPastItem.run(crypto.randomUUID(), pastOrderId, 'Aashirvaad Shudh Chakki Atta', 2, 2, 'kg', 46, 92);
+    insertPastItem.run(crypto.randomUUID(), pastOrderId, 'Fortune Sunlite Refined Oil', 1, 1, 'litre', 145, 145);
+    insertPastItem.run(crypto.randomUUID(), pastOrderId, 'Tata Iodized Salt', 1, 1, 'packet', 28, 28);
+    insertPastItem.run(crypto.randomUUID(), pastOrderId, 'Farm Fresh White Eggs', 6, 6, 'piece', 8, 48);
+    insertPastItem.run(crypto.randomUUID(), pastOrderId, 'Uttam Sulphurless Sugar', 1, 1, 'g', 49, 49);
+
+    const insertDemand = db.prepare(`
+      INSERT INTO demand_events (id, store_id, product_name_normalized, was_out_of_stock, quantity, created_at)
+      VALUES (?, ?, ?, ?, ?, datetime('now', '-1 days'))
+    `);
+    insertDemand.run(crypto.randomUUID(), stores[0].id, 'wheat flour', 0, 2);
+    insertDemand.run(crypto.randomUUID(), stores[0].id, 'cooking oil', 0, 1);
+    insertDemand.run(crypto.randomUUID(), stores[0].id, 'amul ice cream', 1, 1);
+    insertDemand.run(crypto.randomUUID(), stores[0].id, 'amul ice cream', 1, 2);
+    insertDemand.run(crypto.randomUUID(), stores[0].id, 'brown rice', 1, 1);
+  }
+}
+
+export function seedDatabaseIfEmpty(db: DatabaseSync = getDb()): void {
+  const userCount = (db.prepare('SELECT COUNT(*) AS cnt FROM users').get() as { cnt: number }).cnt;
+  if (userCount === 0) {
+    seedDatabase(db);
+  }
+}
+
+if (process.argv[1] && process.argv[1].endsWith('seed.ts')) {
+  runMigrations();
+  seedDatabase();
+  console.log('Seeded Voice Kirana demo database (3 approved stores + 1 pending, ~52 SKUs each, sample order).');
+}

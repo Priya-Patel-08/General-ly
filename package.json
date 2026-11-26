@@ -1,0 +1,16 @@
+{
+  "name": "voice-kirana",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voice-based smart grocery ordering MVP connecting customers with nearby Kirana stores",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,274 @@
+export type UserRole = 'buyer' | 'shopkeeper' | 'admin';
+
+export interface User {
+  id: string;
+  phone: string;
+  email?: string | null;
+  name: string;
+  role: UserRole;
+  preferred_language: string;
+}
+
+export interface BuyerProfile {
+  user_id: string;
+  default_address_line: string | null;
+  landmark: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface ShopkeeperProfile {
+  user_id: string;
+  store_id: string | null;
+  gst_number: string | null;
+  photo_url: string | null;
+  verification_status: 'pending_verification' | 'approved' | 'rejected' | 'suspended';
+}
+
+export interface SavedAddress {
+  id: string;
+  label: string;
+  address_line: string;
+  landmark: string | null;
+  lat: number;
+  lng: number;
+  is_default: number;
+}
+
+export interface ParsedItem {
+  id?: string;
+  raw_text: string;
+  product_name_normalized: string;
+  quantity: number;
+  unit: string;
+  brand_preference: string | null;
+  confidence: number;
+  needs_confirmation?: boolean;
+  estimated_price?: number;
+}
+
+export interface NearbyStore {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  lat: number;
+  lng: number;
+  opening_hours: string;
+  is_open: number;
+  delivery_available: number;
+  pickup_available: number;
+  delivery_radius_km: number;
+  delivery_fee: number;
+  min_order_amount: number;
+  languages: string[];
+  rating: number;
+  total_ratings: number;
+  distance_km: number;
+  within_delivery_radius: boolean;
+}
+
+export interface AlternativeItem {
+  inventory_id: string;
+  sku_name: string;
+  brand: string | null;
+  category: string;
+  pack_size: number;
+  unit: string;
+  price: number;
+  stock_qty: number;
+  reason: string;
+}
+
+export interface QuotationResult {
+  quotation_id: string;
+  store: NearbyStore;
+  subtotal: number;
+  tax_amount: number;
+  delivery_fee: number;
+  estimated_total: number;
+  available_count: number;
+  partial_count: number;
+  unavailable_count: number;
+  items: Array<{
+    id: string;
+    list_item_id: string;
+    inventory_id: string | null;
+    requested_name: string;
+    requested_qty: number;
+    requested_unit: string;
+    matched_name: string | null;
+    match_status: 'available' | 'partial' | 'unavailable';
+    match_score: number;
+    fulfilled_qty: number;
+    unit_price: number;
+    line_total: number;
+    alternatives: AlternativeItem[];
+  }>;
+}
+
+export interface OrderItem {
+  id: string;
+  inventory_id: string | null;
+  item_name: string;
+  requested_qty: number;
+  confirmed_qty: number;
+  unit: string;
+  unit_price: number;
+  line_total: number;
+  status: 'available' | 'partial' | 'unavailable' | 'substituted';
+  alternative_suggestion: string | null;
+  shopkeeper_note: string | null;
+}
+
+export interface Order {
+  id: string;
+  order_number: string;
+  customer_id: string;
+  store_id: string;
+  store_name: string;
+  store_address: string;
+  store_phone: string;
+  customer_name: string;
+  customer_phone: string;
+  status: string;
+  fulfillment_type: 'delivery' | 'pickup';
+  delivery_address: string | null;
+  customer_note: string | null;
+  shopkeeper_note: string | null;
+  subtotal: number;
+  tax_amount: number;
+  delivery_fee: number;
+  final_total: number;
+  bill_confirmed: number;
+  payment_status: string;
+  payment_method: string | null;
+  created_at: string;
+  items: OrderItem[];
+}
+
+export interface AuthSessionPayload {
+  token?: string;
+  user: User;
+  buyer_profile?: BuyerProfile | null;
+  shopkeeper_profile?: ShopkeeperProfile | null;
+  addresses?: SavedAddress[];
+  stores?: Array<Record<string, unknown>>;
+}
+
+const DRAFT_STORAGE_KEY = 'voice_kirana_offline_draft_v1';
+
+export function saveOfflineDraft(draft: { transcript: string; items: ParsedItem[] }): void {
+  try {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ ...draft, savedAt: Date.now() }));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function loadOfflineDraft(): { transcript: string; items: ParsedItem[]; savedAt: number } | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+let authToken: string | null = localStorage.getItem('vk_token');
+
+export function setAuthToken(token: string | null): void {
+  authToken = token;
+  if (token) localStorage.setItem('vk_token', token);
+  else localStorage.removeItem('vk_token');
+}
+
+export function getAuthToken(): string | null {
+  return authToken;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  errorHi?: string;
+  registeredRole?: string;
+
+  constructor(
+    message: string,
+    status: number,
+    opts?: { code?: string; errorHi?: string; registeredRole?: string }
+  ) {
+    super(message);
+    this.status = status;
+    this.code = opts?.code;
+    this.errorHi = opts?.errorHi;
+    this.registeredRole = opts?.registeredRole;
+  }
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function tryRefreshSession(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = fetch('/api/auth/refresh', {
+      method: 'POST',
+      credentials: 'include',
+    })
+      .then(async (r) => {
+        if (!r.ok) return false;
+        const data = (await r.json()) as { token?: string };
+        if (data.token) setAuthToken(data.token);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}, allowRefresh = true): Promise<T> {
+  const headers: Record<string, string> = {
+    ...((options.headers as Record<string, string>) || {}),
+  };
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const resp = await fetch(path, { ...options, headers, credentials: 'include' });
+
+  if (resp.status === 401 && allowRefresh && !path.startsWith('/api/auth/')) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return apiFetch<T>(path, options, false);
+    }
+  }
+
+  if (!resp.ok) {
+    const errBody = (await resp.json().catch(() => ({ error: resp.statusText }))) as {
+      error?: string;
+      error_hi?: string;
+      code?: string;
+      registered_role?: string;
+    };
+    throw new ApiError(errBody.error || `Request failed (${resp.status})`, resp.status, {
+      code: errBody.code,
+      errorHi: errBody.error_hi,
+      registeredRole: errBody.registered_role,
+    });
+  }
+  return resp.json() as Promise<T>;
+}
+
+export async function logoutSession(): Promise<void> {
+  try {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+  } catch {
+    // ignore network error on logout
+  }
+  setAuthToken(null);
+}
