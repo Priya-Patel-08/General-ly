@@ -21,6 +21,26 @@ export function runMigrations(db = getDb()) {
         const portalSql = fs.readFileSync(portalPath, 'utf-8');
         db.exec(portalSql);
     }
+    // Apply 005 Udhaar (Khata & Ledger) schema migration
+    const udhaarPath = path.resolve(__dirname, '../../../database/migrations/005_udhaar_ledger_sqlite.sql');
+    if (fs.existsSync(udhaarPath)) {
+        const udhaarSql = fs.readFileSync(udhaarPath, 'utf-8');
+        db.exec(udhaarSql);
+    }
+    // Ensure orders table has previous_udhaar and total_with_udhaar columns
+    try {
+        const orderCols = db.prepare('PRAGMA table_info(orders)').all();
+        const colNames = new Set(orderCols.map((c) => c.name));
+        if (!colNames.has('previous_udhaar')) {
+            db.exec('ALTER TABLE orders ADD COLUMN previous_udhaar REAL NOT NULL DEFAULT 0.0');
+        }
+        if (!colNames.has('total_with_udhaar')) {
+            db.exec('ALTER TABLE orders ADD COLUMN total_with_udhaar REAL NOT NULL DEFAULT 0.0');
+        }
+    }
+    catch {
+        // ignore if table structure check fails
+    }
 }
 if (process.argv[1] && process.argv[1].endsWith('migrate.ts')) {
     runMigrations();

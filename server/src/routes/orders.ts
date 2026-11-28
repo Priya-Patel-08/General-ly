@@ -24,7 +24,23 @@ function hydrateOrder(db: ReturnType<typeof getDb>, orderId: string) {
   if (!order) return null;
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(orderId);
   const payment = db.prepare('SELECT * FROM payments WHERE order_id = ? ORDER BY created_at DESC LIMIT 1').get(orderId);
-  return { ...order, items, payment: payment || null };
+
+  const udhaarRow = db
+    .prepare('SELECT balance FROM customer_udhaar WHERE store_id = ? AND customer_id = ?')
+    .get(order.store_id as string, order.customer_id as string) as { balance?: number } | undefined;
+  const customerUdhaar = Number((udhaarRow?.balance || 0).toFixed(2));
+  const previousUdhaar = Number((Number(order.previous_udhaar) || customerUdhaar).toFixed(2));
+  const finalTotal = Number(order.final_total || 0);
+  const totalWithUdhaar = Number((finalTotal + previousUdhaar).toFixed(2));
+
+  return {
+    ...order,
+    items,
+    payment: payment || null,
+    customer_udhaar: customerUdhaar,
+    previous_udhaar: previousUdhaar,
+    total_with_udhaar: totalWithUdhaar,
+  };
 }
 
 router.get('/', requireAuth, (req, res) => {
@@ -163,12 +179,19 @@ router.post('/', requireAuth, requireRole('buyer'), (req, res) => {
   const deliveryFee = parsed.data.fulfillment_type === 'delivery' ? store.delivery_fee : 0;
   const finalTotal = Number((subtotal + taxAmount + deliveryFee).toFixed(2));
 
+  const udhaarRow = db
+    .prepare('SELECT balance FROM customer_udhaar WHERE store_id = ? AND customer_id = ?')
+    .get(store.id, req.user!.id) as { balance?: number } | undefined;
+  const customerPrevUdhaar = Number((udhaarRow?.balance || 0).toFixed(2));
+  const totalWithUdhaar = Number((finalTotal + customerPrevUdhaar).toFixed(2));
+
   db.prepare(`
     INSERT INTO orders (
       id, order_number, customer_id, store_id, quotation_id, list_id,
       status, fulfillment_type, delivery_address, customer_note,
-      subtotal, tax_amount, delivery_fee, final_total
-    ) VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?)
+      subtotal, tax_amount, delivery_fee, final_total,
+      previous_udhaar, total_with_udhaar
+    ) VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     orderId,
     orderNumber,
@@ -182,7 +205,9 @@ router.post('/', requireAuth, requireRole('buyer'), (req, res) => {
     subtotal,
     taxAmount,
     deliveryFee,
-    finalTotal
+    finalTotal,
+    customerPrevUdhaar,
+    totalWithUdhaar
   );
 
   const insertOrderItem = db.prepare(`
@@ -541,6 +566,8 @@ router.get('/:id/invoice.pdf', requireAuth, (req, res) => {
         tax_amount: number;
         delivery_fee: number;
         final_total: number;
+        previous_udhaar?: number;
+        total_with_udhaar?: number;
         items: Array<{
           item_name: string;
           confirmed_qty: number;
@@ -585,6 +612,8 @@ router.get('/:id/invoice.pdf', requireAuth, (req, res) => {
     taxAmount: order.tax_amount,
     deliveryFee: order.delivery_fee,
     finalTotal: order.final_total,
+    previousUdhaar: Number(order.previous_udhaar || 0),
+    totalWithUdhaar: Number(order.total_with_udhaar || order.final_total + (order.previous_udhaar || 0)),
   });
 
   res.setHeader('Content-Type', 'application/pdf');

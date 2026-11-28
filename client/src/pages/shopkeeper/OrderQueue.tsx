@@ -145,6 +145,20 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                   <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
                     {order.fulfillment_type === 'pickup' ? 'Store Pickup' : `Delivery: ${order.delivery_address || 'N/A'}`}
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#EDE2D7] dark:bg-[#3D281E] text-[#765C4B] dark:text-[#B8A495]">
+                      Customer ID: {order.customer_id.slice(0, 8)}
+                    </span>
+                    {order.customer_udhaar !== undefined && order.customer_udhaar > 0 ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-300 dark:border-rose-800">
+                        Pending Udhaar: ₹{order.customer_udhaar}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                        Udhaar: ₹0
+                      </span>
+                    )}
+                  </div>
                   {order.customer_note && (
                     <p className="text-xs text-[#7A4C2E] dark:text-[#C68A5E] mt-1">Customer note: &ldquo;{order.customer_note}&rdquo;</p>
                   )}
@@ -152,6 +166,14 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
 
                 <div className="text-right">
                   <p className="text-2xl font-black text-[#7A4C2E] dark:text-[#C68A5E]">₹{order.final_total}</p>
+                  {order.customer_udhaar !== undefined && order.customer_udhaar > 0 && (
+                    <div className="text-xs mt-0.5 space-y-0.5 text-right font-semibold">
+                      <p className="text-[#765C4B] dark:text-[#B8A495]">+ Prev Udhaar: ₹{order.customer_udhaar}</p>
+                      <p className="font-extrabold text-[#231710] dark:text-[#FAF4EE]">
+                        Total Due: ₹{(order.final_total + order.customer_udhaar).toFixed(2)}
+                      </p>
+                    </div>
+                  )}
                   <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">{order.items.length} items</p>
                 </div>
               </div>
@@ -239,6 +261,25 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                   );
                 })}
               </div>
+
+              {order.customer_udhaar !== undefined && order.customer_udhaar > 0 && (
+                <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-extrabold text-sm text-amber-900 dark:text-amber-100">
+                      Customer has ₹{order.customer_udhaar} Udhaar money left to pay.
+                    </span>
+                    <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
+                      Automatically added into customer receipt: Order (₹{order.final_total}) + Udhaar (₹{order.customer_udhaar}) = Total Payable ₹{(order.final_total + order.customer_udhaar).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="text-right font-mono">
+                    <span className="text-[11px] block text-amber-800 dark:text-amber-300 font-bold">Total with Udhaar:</span>
+                    <span className="text-base font-black text-amber-950 dark:text-amber-100">
+                      ₹{(order.final_total + order.customer_udhaar).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {isNew ? (
                 <div className="space-y-3 pt-1">

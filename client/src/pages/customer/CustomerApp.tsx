@@ -8,6 +8,8 @@ import {
   Wallet,
   Clock,
   ArrowRight,
+  BookOpen,
+  IdentificationCard,
 } from '@phosphor-icons/react';
 import {
   apiFetch,
@@ -18,6 +20,7 @@ import {
   type ParsedItem,
   type QuotationResult,
   type User,
+  type CustomerUdhaarAccount,
 } from '../../lib/api';
 import { useRealtimeSocket } from '../../lib/ws';
 import type { UiLanguage } from '../../i18n/translations';
@@ -43,7 +46,7 @@ const CATEGORY_CHIPS = [
 ];
 
 export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToast }) => {
-  const [tab, setTab] = useState<'voice' | 'stores' | 'orders'>('voice');
+  const [tab, setTab] = useState<'voice' | 'stores' | 'orders' | 'udhaar'>('voice');
   const [transcript, setTranscript] = useState(() => loadOfflineDraft()?.transcript || '');
   const [items, setItems] = useState<ParsedItem[]>(() => loadOfflineDraft()?.items || []);
   const [budgetSummary, setBudgetSummary] = useState<string | null>(null);
@@ -55,6 +58,25 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
   const [selectedStoreIds, setSelectedStoreIds] = useState<string[]>([]);
   const [quotations, setQuotations] = useState<QuotationResult[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [myUdhaarAccounts, setMyUdhaarAccounts] = useState<CustomerUdhaarAccount[]>([]);
+  const [myUdhaarTotal, setMyUdhaarTotal] = useState<number>(0);
+
+  const fetchMyUdhaar = useCallback(async () => {
+    try {
+      const data = await apiFetch<{
+        total_udhaar: number;
+        accounts: CustomerUdhaarAccount[];
+      }>('/api/udhaar/my');
+      setMyUdhaarAccounts(data.accounts);
+      setMyUdhaarTotal(data.total_udhaar);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMyUdhaar();
+  }, [fetchMyUdhaar]);
 
   // Persist offline draft on every edit
   useEffect(() => {
@@ -313,7 +335,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       </div>
 
       {/* Navigation Step Pills */}
-      <div className="grid grid-cols-3 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
         <button
           type="button"
           onClick={() => setTab('voice')}
@@ -352,6 +374,21 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         >
           <Package weight="bold" className="w-4 h-4" />
           <span>3. Orders ({orders.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            fetchMyUdhaar();
+            setTab('udhaar');
+          }}
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'udhaar'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
+          }`}
+        >
+          <BookOpen weight="bold" className="w-4 h-4" />
+          <span>4. Udhaar ({myUdhaarTotal > 0 ? `₹${myUdhaarTotal}` : '₹0'})</span>
         </button>
       </div>
 
@@ -408,6 +445,109 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
           onRepeatOrder={handleRepeatOrder}
           onToast={onToast}
         />
+      )}
+
+      {/* Tab 4: Customer's Own Udhaar Khata */}
+      {tab === 'udhaar' && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#765C4B] dark:text-[#B8A495]">
+                  My Kirana Udhaar Khata (उधार खाता बही)
+                </span>
+                <h3 className="text-xl font-extrabold text-[#231710] dark:text-[#FAF4EE] mt-0.5">
+                  Track Your Pending Kirana Balances
+                </h3>
+              </div>
+              <div className="flex items-center gap-2 p-2 px-3 rounded-2xl bg-[#EDE2D7] dark:bg-[#3D281E] border border-[#DFCEBF] dark:border-[#523524]">
+                <IdentificationCard weight="bold" className="w-4 h-4 text-[#7A4C2E] dark:text-[#C68A5E]" />
+                <span className="text-xs font-mono font-bold text-[#231710] dark:text-[#FAF4EE]">
+                  Customer ID: {user.id.slice(0, 8)}...
+                </span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+                  Total Udhaar Left to Pay (सभी दुकानों का उधार)
+                </p>
+                <p className="text-3xl font-black text-amber-950 dark:text-amber-100 mt-1">
+                  ₹{myUdhaarTotal.toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="text-right text-xs text-amber-900 dark:text-amber-300 max-w-xs font-medium">
+                * When you order from a Kirana store, this balance is automatically added to your receipt and shown at the bottom.
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2">
+              <h4 className="text-sm font-bold text-[#231710] dark:text-[#FAF4EE]">
+                Kirana Stores with Active Credit ({myUdhaarAccounts.length}):
+              </h4>
+
+              {myUdhaarAccounts.length === 0 ? (
+                <div className="p-6 rounded-2xl border border-dashed border-[#DFCEBF] dark:border-[#3D281E] text-center text-xs text-[#765C4B] dark:text-[#B8A495]">
+                  You have ₹0 pending Udhaar across all neighbourhood Kirana stores. All clear!
+                </div>
+              ) : (
+                myUdhaarAccounts.map((acc) => (
+                  <div
+                    key={acc.id}
+                    className="p-4 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5]/60 dark:bg-[#1A100B]/60 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h5 className="font-extrabold text-[#231710] dark:text-[#FAF4EE] text-base">
+                          {acc.store_name}
+                        </h5>
+                        <p className="text-xs text-[#765C4B] dark:text-[#B8A495] mt-0.5">
+                          {acc.store_address} · Ph: {acc.store_phone}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-xs text-[#765C4B] dark:text-[#B8A495] font-semibold block">
+                          Udhaar Left to Pay:
+                        </span>
+                        <span className="text-2xl font-black text-rose-600 dark:text-rose-400">
+                          ₹{acc.balance}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-amber-100/70 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[11px] text-amber-950 dark:text-amber-200 font-medium">
+                      * Note: When you place an order with <strong>{acc.store_name}</strong>, your ₹{acc.balance} Udhaar money is automatically added into your bill receipt and shown at the bottom.
+                    </div>
+
+                    {acc.transactions && acc.transactions.length > 0 && (
+                      <div className="space-y-1.5 pt-1">
+                        <p className="text-xs font-bold text-[#765C4B] dark:text-[#B8A495]">Recent Activity with this store:</p>
+                        <div className="divide-y divide-[#DFCEBF]/60 dark:divide-[#3D281E]/60 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-white dark:bg-[#140C07] overflow-hidden text-xs">
+                          {acc.transactions.slice(0, 5).map((tx) => (
+                            <div key={tx.id} className="p-2 px-3 flex items-center justify-between">
+                              <div>
+                                <span className="font-bold text-[#231710] dark:text-[#FAF4EE] block">
+                                  {tx.type === 'credit_added' ? 'उधार लिया (Credit Added)' : 'जमा किया (Payment)'}
+                                </span>
+                                <span className="text-[10px] text-[#765C4B] dark:text-[#B8A495]">
+                                  {tx.created_at.slice(0, 16).replace('T', ' ')} {tx.notes ? `· ${tx.notes}` : ''}
+                                </span>
+                              </div>
+                              <span className={`font-mono font-bold ${tx.type === 'credit_added' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                {tx.type === 'credit_added' ? `+₹${tx.amount}` : `-₹${tx.amount}`}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Floating Bottom Navigation Bar (Picture 1 exact layout) */}

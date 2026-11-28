@@ -405,6 +405,36 @@ export function seedDatabase(db: DatabaseSync = getDb()): void {
     insertDemand.run(crypto.randomUUID(), stores[0].id, 'amul ice cream', 1, 1);
     insertDemand.run(crypto.randomUUID(), stores[0].id, 'amul ice cream', 1, 2);
     insertDemand.run(crypto.randomUUID(), stores[0].id, 'brown rice', 1, 1);
+
+    // Seed Demo Customer Udhaar
+    const insertCustomerUdhaar = db.prepare(`
+      INSERT OR REPLACE INTO customer_udhaar (id, store_id, customer_id, balance, credit_limit, notes)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    insertCustomerUdhaar.run('uuuuuuuu-uuuu-4uuu-8uuu-uuuuuuuuuu01', stores[0].id, customerId, 450.0, 5000.0, 'Regular neighborhood customer');
+    insertCustomerUdhaar.run('uuuuuuuu-uuuu-4uuu-8uuu-uuuuuuuuuu02', stores[0].id, buyer2Id, 820.0, 5000.0, 'Monthly ration credit');
+
+    // Seed Demo Suppliers for Gupta Kirana
+    const insertSupplier = db.prepare(`
+      INSERT OR REPLACE INTO suppliers (id, store_id, supplier_code, name, phone, contact_person, category, balance)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const sup1Id = 'sssssupp-1111-4sss-8sss-ssssssssss01';
+    const sup2Id = 'sssssupp-2222-4sss-8sss-ssssssssss02';
+    const sup3Id = 'sssssupp-3333-4sss-8sss-ssssssssss03';
+    insertSupplier.run(sup1Id, stores[0].id, 'SUP-101', 'Amul Dairy & Ice Cream Agency', '+919871100101', 'Manoj Sharma', 'Dairy & Cold Storage', 3200.0);
+    insertSupplier.run(sup2Id, stores[0].id, 'SUP-102', 'Aashirvaad & ITC Staples Hub', '+919871100102', 'Rajesh Khandelwal', 'Flours & Grains Wholesaler', 5800.0);
+    insertSupplier.run(sup3Id, stores[0].id, 'SUP-103', 'Fortune Oil & Spices Depot', '+919871100103', 'Satish Verma', 'Edible Oils & Condiments', 1500.0);
+
+    const insertUdhaarTx = db.prepare(`
+      INSERT OR REPLACE INTO udhaar_transactions (id, store_id, party_type, party_id, type, amount, balance_before, balance_after, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'customer', customerId, 'credit_added', 450.0, 0.0, 450.0, 'Pending grocery credit from previous week');
+    insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'customer', buyer2Id, 'credit_added', 820.0, 0.0, 820.0, 'Monthly ration partial balance');
+    insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'supplier', sup1Id, 'supply_received', 3200.0, 0.0, 3200.0, 'Delivered 120 Milk packets & Paneer on credit');
+    insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'supplier', sup2Id, 'supply_received', 5800.0, 0.0, 5800.0, 'Delivered 25 bags Aashirvaad Atta on credit');
+    insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'supplier', sup3Id, 'supply_received', 1500.0, 0.0, 1500.0, 'Delivered 2 tins Fortune Sunflower oil on credit');
   }
 }
 
