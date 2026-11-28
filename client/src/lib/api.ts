@@ -140,11 +140,92 @@ export interface Order {
   tax_amount: number;
   delivery_fee: number;
   final_total: number;
+  previous_udhaar?: number;
+  customer_udhaar?: number;
+  total_with_udhaar?: number;
   bill_confirmed: number;
   payment_status: string;
   payment_method: string | null;
   created_at: string;
   items: OrderItem[];
+}
+
+export interface UdhaarTransaction {
+  id: string;
+  store_id: string;
+  party_type: 'customer' | 'supplier';
+  party_id: string;
+  order_id?: string | null;
+  order_number?: string | null;
+  type: 'credit_added' | 'payment_settled' | 'order_billed' | 'supply_received';
+  amount: number;
+  balance_before: number;
+  balance_after: number;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface CustomerUdhaarAccount {
+  id: string;
+  store_id: string;
+  customer_id: string;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string | null;
+  balance: number;
+  credit_limit: number;
+  status: string;
+  notes: string | null;
+  store_name?: string;
+  store_address?: string;
+  store_phone?: string;
+  total_orders?: number;
+  updated_at: string;
+  transactions?: UdhaarTransaction[];
+}
+
+export interface SupplierItem {
+  name: string;
+  qty: number;
+  unit: string;
+  rate: number;
+  line_total: number;
+}
+
+export interface Supplier {
+  id: string;
+  store_id: string;
+  supplier_code: string;
+  name: string;
+  phone: string;
+  contact_person: string | null;
+  category: string;
+  balance: number;
+  total_deliveries?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupplierReceipt {
+  id: string;
+  receipt_number: string;
+  created_at: string;
+  store_id: string;
+  store_name?: string;
+  store_phone?: string;
+  supplier_id: string;
+  supplier_code?: string;
+  supplier_name?: string;
+  supplier_phone?: string;
+  items: SupplierItem[];
+  supply_amount: number;
+  previous_udhaar: number;
+  total_due: number;
+  paid_amount: number;
+  new_udhaar_balance: number;
+  payment_method: string;
+  notes: string | null;
+  udhaar_notice?: string;
 }
 
 export interface AuthSessionPayload {

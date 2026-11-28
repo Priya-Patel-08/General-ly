@@ -203,6 +203,29 @@ export const OrderTrackingView: React.FC<Props> = ({
               </div>
             </div>
 
+            {/* Udhaar Breakdown on Customer Receipt */}
+            {((order.previous_udhaar && order.previous_udhaar > 0) || (order.customer_udhaar && order.customer_udhaar > 0)) && (
+              <div className="rounded-2xl p-3.5 bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-1.5">
+                <div className="flex justify-between text-[#765C4B] dark:text-[#B8A495]">
+                  <span>Order Items Total:</span>
+                  <span className="font-mono font-bold text-[#231710] dark:text-[#FAF4EE]">₹{order.final_total.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-amber-800 dark:text-amber-300 font-bold">
+                  <span>Previous Udhaar Balance:</span>
+                  <span className="font-mono">+ ₹{(order.previous_udhaar || order.customer_udhaar || 0).toFixed(2)}</span>
+                </div>
+                <div className="pt-1.5 border-t border-amber-200 dark:border-amber-700/60 flex justify-between font-extrabold text-sm text-[#231710] dark:text-[#FAF4EE]">
+                  <span>Net Payable (Bill + Udhaar):</span>
+                  <span className="font-mono text-base text-amber-700 dark:text-amber-400">
+                    ₹{(order.total_with_udhaar || (order.final_total + (order.previous_udhaar || order.customer_udhaar || 0))).toFixed(2)}
+                  </span>
+                </div>
+                <p className="text-[11px] text-amber-900 dark:text-amber-300 font-medium pt-1">
+                  * Note: Added money includes ₹{(order.previous_udhaar || order.customer_udhaar || 0).toFixed(2)} of your previous Udhaar money left to pay to {order.store_name}.
+                </p>
+              </div>
+            )}
+
             {/* Action buttons: Pay, Invoice, Repeat */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -233,7 +256,7 @@ export const OrderTrackingView: React.FC<Props> = ({
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] text-white dark:text-[#140C07] px-4 py-2 text-xs font-bold shadow-[0_4px_16px_rgba(122,76,46,0.3)] cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <CreditCard weight="bold" className="w-3.5 h-3.5" />
-                    <span>Pay with UPI (₹{order.final_total})</span>
+                    <span>Pay with UPI (₹{(order.total_with_udhaar || order.final_total).toFixed(2)})</span>
                   </button>
                   <button
                     type="button"
