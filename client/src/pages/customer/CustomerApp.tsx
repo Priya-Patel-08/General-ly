@@ -266,26 +266,26 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
   return (
     <div className="space-y-6 pb-28 font-['Geist',sans-serif]">
       {/* Top Greeting & Location Banner (Picture 1 style) */}
-      <div className="rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] p-5 sm:p-6 shadow-[0_12px_36px_rgba(224,90,27,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] p-5 sm:p-6 shadow-[0_12px_36px_rgba(122,76,46,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#E05A1B] text-white flex items-center justify-center font-bold text-lg shadow-[0_4px_16px_rgba(224,90,27,0.3)]">
+          <div className="w-12 h-12 rounded-2xl bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] flex items-center justify-center font-bold text-lg shadow-[0_4px_16px_rgba(122,76,46,0.3)]">
             {user.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#1C1510] dark:text-[#FFF7F0]">
+            <h2 className="text-lg sm:text-xl font-bold text-[#231710] dark:text-[#FAF4EE]">
               Hello, {user.name.split(' ')[0]}!
             </h2>
-            <div className="flex items-center gap-1.5 text-xs text-[#8D7A6C] dark:text-[#A89688] font-medium mt-0.5">
-              <MapPin weight="fill" className="w-3.5 h-3.5 text-[#E05A1B]" />
+            <div className="flex items-center gap-1.5 text-xs text-[#765C4B] dark:text-[#B8A495] font-medium mt-0.5">
+              <MapPin weight="fill" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
               <span className="truncate max-w-[220px]">{defaultAddress || 'Lajpat Nagar II'}</span>
               <span>·</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">15 min delivery</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">15 min delivery</span>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDEEE3] dark:bg-[#362115] border border-[#F6CBB3] dark:border-[#5A3720] px-3.5 py-1.5 text-xs font-bold text-[#C84815] dark:text-[#F97316]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1E3D7] dark:bg-[#382317] border border-[#DFCEBF] dark:border-[#523524] px-3.5 py-1.5 text-xs font-bold text-[#663B1E] dark:text-[#E6B58F]">
             <Sparkle weight="fill" className="w-3.5 h-3.5 text-amber-500" />
             Save up to 15% with Kirana quotes
           </span>
@@ -294,7 +294,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
 
       {/* Category Pills Horizontal Scroll (Picture 1 style) */}
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#8D7A6C] dark:text-[#A89688] px-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#765C4B] dark:text-[#B8A495] px-1">
           Quick Order Categories
         </p>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -303,7 +303,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
               key={cat.id}
               type="button"
               onClick={() => handleCategoryClick(cat.sample)}
-              className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] hover:bg-[#FDEEE3] dark:hover:bg-[#362115] hover:border-[#E05A1B] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] shadow-2xs transition-all cursor-pointer hover:scale-102"
+              className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] hover:bg-[#F1E3D7] dark:hover:bg-[#382317] hover:border-[#7A4C2E] dark:hover:border-[#C68A5E] px-3.5 py-2 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] shadow-2xs transition-all cursor-pointer hover:scale-102"
             >
               <span className="text-base">{cat.emoji}</span>
               <span>{cat.label}</span>
@@ -313,14 +313,14 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       </div>
 
       {/* Navigation Step Pills */}
-      <div className="grid grid-cols-3 gap-2 bg-[#F6EDE3] dark:bg-[#2A211B] p-1.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] shadow-xs">
+      <div className="grid grid-cols-3 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
         <button
           type="button"
           onClick={() => setTab('voice')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             tab === 'voice'
-              ? 'bg-[#E05A1B] text-white shadow-xs'
-              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
           }`}
         >
           <Microphone weight="bold" className="w-4 h-4" />
@@ -331,8 +331,8 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
           onClick={() => setTab('stores')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             tab === 'stores'
-              ? 'bg-[#E05A1B] text-white shadow-xs'
-              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
           }`}
         >
           <Storefront weight="bold" className="w-4 h-4" />
@@ -346,8 +346,8 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
           }}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             tab === 'orders'
-              ? 'bg-[#E05A1B] text-white shadow-xs'
-              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
           }`}
         >
           <Package weight="bold" className="w-4 h-4" />
@@ -411,12 +411,12 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       )}
 
       {/* Floating Bottom Navigation Bar (Picture 1 exact layout) */}
-      <div className="fixed bottom-4 inset-x-4 max-w-lg mx-auto z-40 bg-[#FFFDF9]/95 dark:bg-[#1E1814]/95 backdrop-blur-xl border border-[#EADBCE] dark:border-[#3A3026] rounded-full px-4 py-2.5 shadow-[0_16px_40px_rgba(224,90,27,0.22)] flex items-center justify-between">
+      <div className="fixed bottom-4 inset-x-4 max-w-lg mx-auto z-40 bg-[#FAF6F0]/95 dark:bg-[#22160F]/95 backdrop-blur-xl border border-[#DFCEBF] dark:border-[#3D281E] rounded-full px-4 py-2.5 shadow-[0_16px_40px_rgba(122,76,46,0.22)] flex items-center justify-between">
         <button
           type="button"
           onClick={() => setTab('voice')}
           className={`flex flex-col items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer ${
-            tab === 'voice' ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+            tab === 'voice' ? 'text-[#7A4C2E] dark:text-[#C68A5E]' : 'text-[#765C4B] dark:text-[#B8A495]'
           }`}
         >
           <Microphone weight={tab === 'voice' ? 'fill' : 'bold'} className="w-5 h-5" />
@@ -432,7 +432,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
               window.scrollTo({ top: 120, behavior: 'smooth' });
             }}
             aria-label="Start voice order"
-            className="w-14 h-14 rounded-full bg-[#E05A1B] hover:bg-[#C84815] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(224,90,27,0.45)] hover:scale-105 transition-all cursor-pointer"
+            className="w-14 h-14 rounded-full bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] text-white dark:text-[#140C07] flex items-center justify-center shadow-[0_8px_24px_rgba(122,76,46,0.45)] dark:shadow-[0_8px_24px_rgba(198,138,94,0.45)] hover:scale-105 transition-all cursor-pointer"
           >
             <Microphone weight="fill" className="w-7 h-7 animate-pulse" />
           </button>
@@ -445,7 +445,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
             setTab('orders');
           }}
           className={`flex flex-col items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer ${
-            tab === 'orders' ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+            tab === 'orders' ? 'text-[#7A4C2E] dark:text-[#C68A5E]' : 'text-[#765C4B] dark:text-[#B8A495]'
           }`}
         >
           <Package weight={tab === 'orders' ? 'fill' : 'bold'} className="w-5 h-5" />

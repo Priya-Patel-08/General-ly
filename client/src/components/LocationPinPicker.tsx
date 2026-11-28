@@ -55,13 +55,13 @@ export const LocationPinPicker: React.FC<Props> = ({
   const btnCls =
     accent === 'shopkeeper'
       ? 'border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60'
-      : 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60';
+      : 'border-[#DFCEBF] dark:border-[#523524] bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] hover:bg-[#E8D6C6] dark:hover:bg-[#472D1E]';
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#181818] p-3 space-y-2.5 font-['Geist',sans-serif]">
+    <div className="rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] p-3 space-y-2.5 font-['Geist',sans-serif]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 inline-flex items-center gap-1.5">
-          <MapPin weight="fill" className="w-4 h-4 text-rose-500" />
+        <span className="text-xs font-semibold text-[#231710] dark:text-[#FAF4EE] inline-flex items-center gap-1.5">
+          <MapPin weight="fill" className="w-4 h-4 text-[#7A4C2E] dark:text-[#C68A5E]" />
           {lang === 'hi' ? 'लोकेशन पिन' : 'Location pin'}: {lat.toFixed(4)}, {lng.toFixed(4)}
         </span>
         <button
@@ -88,8 +88,8 @@ export const LocationPinPicker: React.FC<Props> = ({
               }}
               className={`text-xs rounded-xl px-2.5 py-1 border font-medium cursor-pointer transition-colors ${
                 isSelected
-                  ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white font-semibold'
-                  : 'bg-white dark:bg-[#1F1F1F] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#272727]'
+                  ? 'bg-[#7A4C2E] text-white border-[#7A4C2E] dark:bg-[#C68A5E] dark:text-[#140C07] dark:border-[#C68A5E] font-semibold'
+                  : 'bg-[#FAF6F0] dark:bg-[#22160F] text-[#5A4334] dark:text-[#D1BEB0] border-[#DFCEBF] dark:border-[#3D281E] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14]'
               }`}
             >
               📍 {pin.label}
@@ -99,7 +99,7 @@ export const LocationPinPicker: React.FC<Props> = ({
       </div>
 
       {locStatus && (
-        <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{locStatus}</p>
+        <p className="text-[11px] font-medium text-[#765C4B] dark:text-[#B8A495]">{locStatus}</p>
       )}
     </div>
   );

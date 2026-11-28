@@ -184,13 +184,13 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF4EE] dark:bg-[#120F0D] text-[#1C1510] dark:text-[#FFF7F0] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-600 selection:text-white transition-colors duration-150">
+    <div className="min-h-screen bg-[#F5ECE5] dark:bg-[#140C07] text-[#231710] dark:text-[#FAF4EE] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-600 selection:text-white transition-colors duration-150">
       {/* Top Header */}
-      <header className="border-b border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9]/85 dark:bg-[#1E1814]/85 backdrop-blur sticky top-0 z-20">
+      <header className="border-b border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0]/85 dark:bg-[#22160F]/85 backdrop-blur sticky top-0 z-20">
         <div className="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] font-medium text-xs tracking-tight transition-colors"
+            className="inline-flex items-center gap-2 text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE] font-medium text-xs tracking-tight transition-colors"
           >
             <ArrowLeft weight="bold" className="w-3.5 h-3.5" />
             <span>{lang === 'hi' ? 'वापस' : 'Home'}</span>
@@ -205,7 +205,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={onToggleLang}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] px-2.5 py-1 text-xs font-medium text-[#1C1510] dark:text-[#FFF7F0] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] px-2.5 py-1 text-xs font-medium text-[#231710] dark:text-[#FAF4EE] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
               title="Toggle language"
             >
               <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -216,14 +216,14 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
+              className="p-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
               aria-label="Toggle color theme"
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
                 <Sun weight="bold" className="w-3.5 h-3.5 text-amber-400" />
               ) : (
-                <Moon weight="bold" className="w-3.5 h-3.5 text-[#1C1510]" />
+                <Moon weight="bold" className="w-3.5 h-3.5 text-[#231710]" />
               )}
             </button>
           </div>
@@ -236,10 +236,10 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
           <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center shadow-md">
             <Storefront weight="fill" className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1510] dark:text-[#FFF7F0] [text-wrap:balance]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#231710] dark:text-[#FAF4EE] [text-wrap:balance]">
             {lang === 'hi' ? 'किराना पार्टनर रजिस्ट्रेशन' : 'Register Kirana store'}
           </h1>
-          <p className="text-xs text-[#7C6859] dark:text-[#A8988B] max-w-sm mx-auto [text-wrap:pretty]">
+          <p className="text-xs text-[#765C4B] dark:text-[#B8A495] max-w-sm mx-auto [text-wrap:pretty]">
             {lang === 'hi'
               ? 'आस पड़ोस के ग्राहकों से डिजिटल ऑर्डर पाने के लिए स्टोर जोड़ें'
               : 'Join General-ly network to receive voice orders from nearby residents'}
@@ -277,7 +277,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <div className="pt-2">
                 <Link
                   to="/buyer/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E05A1B] hover:bg-[#C84815] text-white font-medium text-xs px-3 py-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] text-white font-medium text-xs px-3 py-2 transition-colors"
                 >
                   <span>{lang === 'hi' ? 'खरीदार लॉगिन पर जाएं' : 'Switch to buyer login'}</span>
                   <ArrowRight weight="bold" className="w-3.5 h-3.5" />
@@ -288,7 +288,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
         )}
 
         {/* Signup Card */}
-        <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] shadow-sm p-6 space-y-4">
+        <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-sm p-6 space-y-4">
           {step === 'details' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
@@ -560,7 +560,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
 
         {/* Footer Navigation */}
         <div className="text-center space-y-3 pt-2">
-          <p className="text-xs text-[#7C6859] dark:text-[#A8988B]">
+          <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
             {lang === 'hi' ? 'पहले से पार्टनर खाता है? ' : 'Already registered your store? '}
             <Link
               to="/shopkeeper/login"
@@ -572,7 +572,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
           <div>
             <Link
               to="/buyer/signup"
-              className="text-xs font-medium text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-white inline-flex items-center gap-1 transition-colors"
+              className="text-xs font-medium text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-white inline-flex items-center gap-1 transition-colors"
             >
               <span>
                 {lang === 'hi'
@@ -585,7 +585,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
         </div>
       </main>
 
-      <footer className="text-center py-6 text-xs text-[#7C6859] dark:text-[#A8988B] border-t border-[#EADBCE] dark:border-[#3A3026]">
+      <footer className="text-center py-6 text-xs text-[#765C4B] dark:text-[#B8A495] border-t border-[#DFCEBF] dark:border-[#3D281E]">
         General-ly Partner Network · डिजिटल किराना क्रांति
       </footer>
     </div>

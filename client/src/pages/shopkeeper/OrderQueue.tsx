@@ -117,7 +117,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
       )}
 
       {orders.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-stone-200 p-8 text-center text-stone-500">
+        <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-8 text-center text-[#765C4B] dark:text-[#B8A495]">
           No orders received for this store yet. Switch to Customer mode to place a voice order!
         </div>
       ) : (
@@ -128,31 +128,31 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
           return (
             <div
               key={order.id}
-              className={`bg-white rounded-3xl shadow-sm border p-5 space-y-4 ${
-                isNew ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-stone-200'
+              className={`bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl shadow-xs border p-5 space-y-4 ${
+                isNew ? 'border-amber-400 dark:border-amber-600 ring-2 ring-amber-400/20' : 'border-[#DFCEBF] dark:border-[#3D281E]'
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-extrabold text-stone-900">{order.order_number}</h3>
+                    <h3 className="text-lg font-extrabold text-[#231710] dark:text-[#FAF4EE]">{order.order_number}</h3>
                     <StatusBadge status={order.status} />
                     <StatusBadge status={order.payment_status} label={`Pay: ${order.payment_status.replace(/_/g, ' ')}`} />
                   </div>
-                  <p className="text-sm font-semibold text-stone-800 mt-0.5">
+                  <p className="text-sm font-semibold text-[#231710] dark:text-[#FAF4EE] mt-0.5">
                     {order.customer_name} · {order.customer_phone}
                   </p>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
                     {order.fulfillment_type === 'pickup' ? 'Store Pickup' : `Delivery: ${order.delivery_address || 'N/A'}`}
                   </p>
                   {order.customer_note && (
-                    <p className="text-xs text-teal-800 mt-1">Customer note: &ldquo;{order.customer_note}&rdquo;</p>
+                    <p className="text-xs text-indigo-700 dark:text-indigo-400 mt-1">Customer note: &ldquo;{order.customer_note}&rdquo;</p>
                   )}
                 </div>
 
                 <div className="text-right">
-                  <p className="text-2xl font-black text-teal-800">₹{order.final_total}</p>
-                  <p className="text-xs text-stone-500">{order.items.length} items</p>
+                  <p className="text-2xl font-black text-[#7A4C2E] dark:text-[#C68A5E]">₹{order.final_total}</p>
+                  <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">{order.items.length} items</p>
                 </div>
               </div>
 
@@ -171,20 +171,20 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                       : Number((itemDraft.confirmed_qty * itemDraft.unit_price).toFixed(2));
 
                   return (
-                    <div key={it.id} className="rounded-2xl bg-stone-50 border border-stone-200 p-3 space-y-2">
+                    <div key={it.id} className="rounded-2xl bg-[#F5ECE5] dark:bg-[#1A100B] border border-[#DFCEBF] dark:border-[#3D281E] p-3 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="font-bold text-stone-900 text-sm">{it.item_name}</p>
-                          <p className="text-xs text-stone-500">
+                          <p className="font-bold text-[#231710] dark:text-[#FAF4EE] text-sm">{it.item_name}</p>
+                          <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
                             Requested: {it.requested_qty} {it.unit}
                           </p>
                         </div>
-                        <span className="font-extrabold text-stone-900 text-sm">₹{lineTotal}</span>
+                        <span className="font-extrabold text-[#231710] dark:text-[#FAF4EE] text-sm">₹{lineTotal}</span>
                       </div>
 
                       {isNew && (
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <label className="flex items-center gap-1">
+                          <label className="flex items-center gap-1 text-[#765C4B] dark:text-[#B8A495]">
                             Qty:
                             <input
                               type="number"
@@ -194,10 +194,10 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                               onChange={(e) =>
                                 updateItemDraft(order, it.id, { confirmed_qty: Number(e.target.value) || 0 })
                               }
-                              className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1 text-center font-bold"
+                              className="w-16 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2 py-1 text-center font-bold"
                             />
                           </label>
-                          <label className="flex items-center gap-1">
+                          <label className="flex items-center gap-1 text-[#765C4B] dark:text-[#B8A495]">
                             Rate ₹:
                             <input
                               type="number"
@@ -207,7 +207,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                               onChange={(e) =>
                                 updateItemDraft(order, it.id, { unit_price: Number(e.target.value) || 0 })
                               }
-                              className="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-center font-bold"
+                              className="w-20 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2 py-1 text-center font-bold"
                             />
                           </label>
                           <select
@@ -217,7 +217,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                                 status: e.target.value as Order['items'][number]['status'],
                               })
                             }
-                            className="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"
+                            className="rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2 py-1 font-semibold"
                           >
                             <option value="available">Available</option>
                             <option value="partial">Partial</option>
@@ -231,7 +231,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                               updateItemDraft(order, it.id, { alternative_suggestion: e.target.value })
                             }
                             placeholder="Suggest alternative (optional)"
-                            className="flex-1 min-w-[160px] rounded-lg border border-stone-300 bg-white px-2.5 py-1"
+                            className="flex-1 min-w-[160px] rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2.5 py-1"
                           />
                         </div>
                       )}
@@ -249,14 +249,14 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                       setDraftEdits({ ...draftEdits, [order.id]: { ...draft, note: e.target.value } })
                     }
                     placeholder="Add note for customer (e.g. Fresh atta packed, 4 eggs available)"
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] px-3 py-2 text-sm"
                   />
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={busyId === order.id}
                       onClick={() => handleReview(order, 'accept')}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 px-4 py-3 text-sm font-bold text-white cursor-pointer disabled:opacity-50"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-sm font-bold text-white cursor-pointer disabled:opacity-50"
                     >
                       <Check className="w-4 h-4" /> {t.acceptConfirmBill}
                     </button>

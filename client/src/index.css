@@ -5,19 +5,19 @@
 @layer base {
   :root {
     --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
-    --color-warm-bg: #FAF4EE;
-    --color-warm-card: #FFFFFF;
-    --color-warm-border: #EADBCE;
-    --color-warm-accent: #E05A1B;
-    --color-warm-accent-hover: #C84815;
+    --color-warm-bg: #F5ECE5;
+    --color-warm-card: #FAF6F0;
+    --color-warm-border: #DFCEBF;
+    --color-warm-accent: #7A4C2E;
+    --color-warm-accent-hover: #663C21;
   }
 
   .dark {
-    --color-warm-bg: #120F0D;
-    --color-warm-card: #1E1814;
-    --color-warm-border: #3A3026;
-    --color-warm-accent: #F97316;
-    --color-warm-accent-hover: #EA580C;
+    --color-warm-bg: #140C07;
+    --color-warm-card: #22160F;
+    --color-warm-border: #3D281E;
+    --color-warm-accent: #C68A5E;
+    --color-warm-accent-hover: #B87B4F;
   }
 
   body {
@@ -30,19 +30,19 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Glassmorphism Classes */
+/* Brown Glassmorphism Classes */
 .glass-warm {
-  background-color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(250, 246, 240, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(224, 90, 27, 0.15);
+  border: 1px solid rgba(122, 76, 46, 0.18);
 }
 
 :where(.dark, .dark *) .glass-warm {
-  background-color: rgba(30, 24, 20, 0.85);
+  background-color: rgba(34, 22, 15, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(249, 115, 22, 0.2);
+  border: 1px solid rgba(198, 138, 94, 0.22);
 }
 
 /* Soundwave Keyframe Animations */
@@ -124,13 +124,13 @@
   animation-play-state: paused;
 }
 
-/* Glow Pulse */
+/* Glow Pulse in Warm Brown / Caramel */
 @keyframes glow-warm {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(224, 90, 27, 0.25);
+    box-shadow: 0 0 16px rgba(122, 76, 46, 0.28);
   }
   50% {
-    box-shadow: 0 0 35px rgba(224, 90, 27, 0.55);
+    box-shadow: 0 0 36px rgba(122, 76, 46, 0.6);
   }
 }
 

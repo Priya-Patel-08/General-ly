@@ -194,11 +194,11 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF4EE] dark:bg-[#120F0D] text-[#1C1510] dark:text-[#FFF7F0] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-600 selection:text-white transition-colors duration-150">
+    <div className="min-h-screen bg-[#F5ECE5] dark:bg-[#140C07] text-[#231710] dark:text-[#FAF4EE] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-600 selection:text-white transition-colors duration-150">
       {/* Top Header */}
-      <header className="border-b border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9]/85 dark:bg-[#1E1814]/85 backdrop-blur sticky top-0 z-20">
+      <header className="border-b border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0]/85 dark:bg-[#22160F]/85 backdrop-blur sticky top-0 z-20">
         <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] font-semibold text-sm transition-colors">
+          <Link to="/" className="inline-flex items-center gap-2 text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE] font-semibold text-sm transition-colors">
             <ArrowLeft weight="bold" className="w-4 h-4" /> {lang === 'hi' ? 'वापस' : 'Home'}
           </Link>
           <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={onToggleLang}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] px-2.5 py-1 text-xs font-semibold text-[#1C1510] dark:text-[#FFF7F0] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] px-2.5 py-1 text-xs font-semibold text-[#231710] dark:text-[#FAF4EE] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
             >
               <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> {lang === 'en' ? 'हिंदी' : 'EN'}
             </button>
@@ -217,9 +217,9 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
               onClick={toggleTheme}
               aria-label="Toggle color theme"
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-7 h-7 rounded-xl flex items-center justify-center border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] text-[#7C6859] dark:text-[#A8988B] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
+              className="w-7 h-7 rounded-xl flex items-center justify-center border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
             >
-              {theme === 'dark' ? <Sun weight="bold" className="w-3.5 h-3.5 text-amber-400" /> : <Moon weight="bold" className="w-3.5 h-3.5 text-[#1C1510]" />}
+              {theme === 'dark' ? <Sun weight="bold" className="w-3.5 h-3.5 text-amber-400" /> : <Moon weight="bold" className="w-3.5 h-3.5 text-[#231710]" />}
             </button>
           </div>
         </div>
@@ -232,10 +232,10 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
           <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center shadow-md">
             <Storefront weight="bold" className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1510] dark:text-[#FFF7F0] [text-wrap:balance]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#231710] dark:text-[#FAF4EE] [text-wrap:balance]">
             {lang === 'hi' ? 'किराना पार्टनर लॉगिन' : 'Shopkeeper sign in'}
           </h1>
-          <p className="text-xs text-[#7C6859] dark:text-[#A8988B] [text-wrap:pretty]">
+          <p className="text-xs text-[#765C4B] dark:text-[#B8A495] [text-wrap:pretty]">
             {lang === 'hi'
               ? 'आने वाले ऑर्डर संभालें, स्टॉक अपडेट करें और बिल की पुष्टि करें'
               : 'Manage live orders, inventory catalog, and customer bill confirmations'}
@@ -263,7 +263,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
               <div className="pt-2">
                 <Link
                   to="/buyer/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E05A1B] hover:bg-[#C84815] text-white font-semibold text-xs px-3.5 py-2 shadow-xs transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] text-white dark:text-[#140C07] font-semibold text-xs px-3.5 py-2 shadow-xs transition-colors"
                 >
                   {lang === 'hi' ? 'खरीदार लॉगिन पर जाएं' : 'Switch to buyer login'} <ArrowRight weight="bold" className="w-3.5 h-3.5" />
                 </Link>
@@ -273,9 +273,9 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
         )}
 
         {/* Login Card */}
-        <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] shadow-sm p-6 space-y-5">
+        <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-sm p-6 space-y-5">
           {/* Auth Method Tabs */}
-          <div className="grid grid-cols-2 p-1 bg-[#F4E9DC] dark:bg-[#2A221C] rounded-2xl text-xs font-semibold">
+          <div className="grid grid-cols-2 p-1 bg-[#EDE2D7] dark:bg-[#1A100B] rounded-2xl text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -284,8 +284,8 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
               }}
               className={`py-2 rounded-xl transition cursor-pointer ${
                 authMode === 'otp'
-                  ? 'bg-[#FFFDF9] dark:bg-[#1E1814] text-[#1C1510] dark:text-[#FFF7F0] shadow-xs'
-                  : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0]'
+                  ? 'bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] shadow-xs'
+                  : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
               }`}
             >
               {lang === 'hi' ? 'फ़ोन और OTP' : 'Phone and OTP'}
@@ -298,8 +298,8 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
               }}
               className={`py-2 rounded-xl transition cursor-pointer ${
                 authMode === 'password'
-                  ? 'bg-[#FFFDF9] dark:bg-[#1E1814] text-[#1C1510] dark:text-[#FFF7F0] shadow-xs'
-                  : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0]'
+                  ? 'bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] shadow-xs'
+                  : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
               }`}
             >
               {lang === 'hi' ? 'ईमेल पासवर्ड' : 'Email password'}
@@ -309,18 +309,18 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
           {authMode === 'otp' ? (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-[#1C1510] dark:text-[#FFF7F0] block mb-1.5">
+                <label className="text-xs font-semibold text-[#231710] dark:text-[#FAF4EE] block mb-1.5">
                   {lang === 'hi' ? 'रजिस्टर्ड मोबाइल नंबर' : 'Registered mobile number'}
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
-                    <Phone weight="bold" className="w-4 h-4 text-[#7C6859] dark:text-[#A8988B] absolute left-3 top-3.5" />
+                    <Phone weight="bold" className="w-4 h-4 text-[#765C4B] dark:text-[#B8A495] absolute left-3 top-3.5" />
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98111 11111"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] text-sm font-medium bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] text-sm font-medium bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
                     />
                   </div>
                   <button
@@ -340,7 +340,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
                   />
-                  <label htmlFor="shopRemember" className="text-xs font-medium text-[#7C6859] dark:text-[#A8988B] cursor-pointer">
+                  <label htmlFor="shopRemember" className="text-xs font-medium text-[#765C4B] dark:text-[#B8A495] cursor-pointer">
                     {t.rememberMe}
                   </label>
                 </div>
@@ -350,7 +350,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
                 <form onSubmit={handleVerifyOtp} className="space-y-4 pt-1">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
+                      <label className="text-xs font-semibold text-[#231710] dark:text-[#FAF4EE]">
                         {lang === 'hi' ? '6 अंकों का OTP कोड' : '6 digit OTP code'}
                       </label>
                       {devOtpHint && (
@@ -365,7 +365,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="123456"
-                      className="w-full text-center tracking-widest text-lg font-mono font-semibold py-2.5 rounded-2xl border border-indigo-400 dark:border-indigo-700 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-indigo-50/20 dark:bg-indigo-950/20 text-[#1C1510] dark:text-[#FFF7F0] transition-colors"
+                      className="w-full text-center tracking-widest text-lg font-mono font-semibold py-2.5 rounded-2xl border border-indigo-400 dark:border-indigo-700 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-indigo-50/20 dark:bg-indigo-950/20 text-[#231710] dark:text-[#FAF4EE] transition-colors"
                     />
                   </div>
 
@@ -382,35 +382,35 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
           ) : (
             <form onSubmit={handlePasswordLogin} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-[#1C1510] dark:text-[#FFF7F0] block mb-1">
+                <label className="text-xs font-semibold text-[#231710] dark:text-[#FAF4EE] block mb-1">
                   {lang === 'hi' ? 'ईमेल' : 'Email address'}
                 </label>
                 <div className="relative">
-                  <EnvelopeSimple weight="bold" className="w-4 h-4 text-[#7C6859] dark:text-[#A8988B] absolute left-3 top-3" />
+                  <EnvelopeSimple weight="bold" className="w-4 h-4 text-[#765C4B] dark:text-[#B8A495] absolute left-3 top-3" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="gupta@general-ly.in"
-                    className="w-full pl-9 pr-3 py-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] text-sm font-medium bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-9 pr-3 py-2 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] text-sm font-medium bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-[#1C1510] dark:text-[#FFF7F0] block mb-1">
+                <label className="text-xs font-semibold text-[#231710] dark:text-[#FAF4EE] block mb-1">
                   {lang === 'hi' ? 'पासवर्ड' : 'Password'}
                 </label>
                 <div className="relative">
-                  <LockKey weight="bold" className="w-4 h-4 text-[#7C6859] dark:text-[#A8988B] absolute left-3 top-3" />
+                  <LockKey weight="bold" className="w-4 h-4 text-[#765C4B] dark:text-[#B8A495] absolute left-3 top-3" />
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] text-sm font-medium bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-9 pr-3 py-2 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] text-sm font-medium bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
                   />
                 </div>
               </div>
@@ -423,7 +423,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600"
                 />
-                <label htmlFor="shopRememberPw" className="text-xs font-medium text-[#7C6859] dark:text-[#A8988B] cursor-pointer">
+                <label htmlFor="shopRememberPw" className="text-xs font-medium text-[#765C4B] dark:text-[#B8A495] cursor-pointer">
                   {t.rememberMe}
                 </label>
               </div>
@@ -439,30 +439,30 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
           )}
 
           {/* 1-Click Quick Demo Sign In */}
-          <div className="pt-2 border-t border-[#EADBCE] dark:border-[#3A3026] space-y-2">
-            <span className="text-[11px] font-semibold text-[#7C6859] dark:text-[#A8988B] uppercase tracking-wider block text-center">
+          <div className="pt-2 border-t border-[#DFCEBF] dark:border-[#3D281E] space-y-2">
+            <span className="text-[11px] font-semibold text-[#765C4B] dark:text-[#B8A495] uppercase tracking-wider block text-center">
               {lang === 'hi' ? '1 क्लिक डेमो स्टोर' : '1 click demo stores'}
             </span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleQuickDemo('+919811111111')}
-                className="rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] p-2 text-left cursor-pointer transition-colors"
+                className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] p-2 text-left cursor-pointer transition-colors"
               >
                 <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 truncate">
                   <Sparkle weight="bold" className="w-3 h-3 text-amber-500 shrink-0" /> Gupta Kirana
                 </p>
-                <p className="text-[10px] text-[#7C6859] dark:text-[#A8988B]">Ramesh Gupta · Lajpat</p>
+                <p className="text-[10px] text-[#765C4B] dark:text-[#B8A495]">Ramesh Gupta · Lajpat</p>
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickDemo('+919822222222')}
-                className="rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] p-2 text-left cursor-pointer transition-colors"
+                className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] p-2 text-left cursor-pointer transition-colors"
               >
                 <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 truncate">
                   <Sparkle weight="bold" className="w-3 h-3 text-amber-500 shrink-0" /> Bansal Kirana
                 </p>
-                <p className="text-[10px] text-[#7C6859] dark:text-[#A8988B]">Suresh Bansal · Amar</p>
+                <p className="text-[10px] text-[#765C4B] dark:text-[#B8A495]">Suresh Bansal · Amar</p>
               </button>
             </div>
           </div>
@@ -470,7 +470,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
 
         {/* Footer Navigation */}
         <div className="text-center space-y-3 pt-2">
-          <p className="text-sm text-[#7C6859] dark:text-[#A8988B]">
+          <p className="text-sm text-[#765C4B] dark:text-[#B8A495]">
             {lang === 'hi' ? 'नई किराना दुकान जोड़ना चाहते हैं? ' : 'New Kirana store owner? '}
             <Link to="/shopkeeper/signup" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
               {lang === 'hi' ? 'दुकानदार साइन अप' : 'Register store partner'}
@@ -479,7 +479,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
           <div className="pt-1">
             <Link
               to="/buyer/login"
-              className="text-xs font-semibold text-[#E05A1B] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#7A4C2E] dark:text-[#C68A5E] hover:underline inline-flex items-center gap-1"
             >
               {t.wrongPortalShopkeeper}
             </Link>
@@ -487,7 +487,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
         </div>
       </main>
 
-      <footer className="text-center py-4 text-[11px] text-[#7C6859] dark:text-[#A8988B]">
+      <footer className="text-center py-4 text-[11px] text-[#765C4B] dark:text-[#B8A495]">
         General-ly Partner Network · डिजिटल किराना क्रांति
       </footer>
     </div>

@@ -139,15 +139,15 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
   return (
     <div className="space-y-4">
       {/* Search & Bulk CSV/Excel Upload */}
-      <div className="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-[#765C4B] dark:text-[#B8A495] absolute left-3 top-3" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search SKU, brand or Hindi alias (e.g. aata, tel, cheeni)..."
-            className="w-full rounded-xl border border-stone-300 pl-9 pr-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            className="w-full rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
           />
         </div>
 
@@ -155,11 +155,11 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
           <button
             type="button"
             onClick={downloadSampleCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-3 py-2 text-xs font-bold text-stone-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] px-3 py-2 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] cursor-pointer"
           >
             <Download className="w-4 h-4" /> Sample CSV
           </button>
-          <label className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 px-3.5 py-2 text-xs font-bold text-white cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer shadow-xs">
             <Upload className="w-4 h-4" /> {t.bulkUpload}
             <input type="file" accept=".csv,.xlsx,.xls" onChange={handleBulkUpload} className="hidden" />
           </label>
@@ -167,8 +167,8 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
       </div>
 
       {/* Add single product */}
-      <form onSubmit={handleAdd} className="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 space-y-3">
-        <p className="text-sm font-bold text-stone-800">Add New Product</p>
+      <form onSubmit={handleAdd} className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 sm:p-5 space-y-3 shadow-xs">
+        <p className="text-sm font-bold text-[#231710] dark:text-[#FAF4EE]">Add New Product</p>
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
           <input
             type="text"
@@ -176,14 +176,14 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
             value={newSku.sku_name}
             onChange={(e) => setNewSku({ ...newSku, sku_name: e.target.value })}
             placeholder="Product name"
-            className="col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="col-span-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] px-3 py-2 text-sm"
           />
           <input
             type="text"
             value={newSku.brand}
             onChange={(e) => setNewSku({ ...newSku, brand: e.target.value })}
             placeholder="Brand"
-            className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] px-3 py-2 text-sm"
           />
           <input
             type="number"
@@ -192,7 +192,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
             value={newSku.price}
             onChange={(e) => setNewSku({ ...newSku, price: e.target.value })}
             placeholder="Price ₹"
-            className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] px-3 py-2 text-sm"
           />
           <input
             type="number"
@@ -200,11 +200,11 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
             value={newSku.stock_qty}
             onChange={(e) => setNewSku({ ...newSku, stock_qty: e.target.value })}
             placeholder="Stock"
-            className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-stone-900 hover:bg-black px-3 py-2 text-sm font-bold text-white cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 py-2 text-sm font-bold text-white cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" /> Add
           </button>
@@ -212,23 +212,23 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
       </form>
 
       {/* Inventory Table/Cards */}
-      <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden">
-        <div className="px-5 py-3 bg-stone-50 border-b border-stone-200 flex justify-between text-xs font-bold text-stone-500 uppercase">
+      <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] overflow-hidden shadow-xs">
+        <div className="px-5 py-3 bg-[#EDE2D7] dark:bg-[#1A100B] border-b border-[#DFCEBF] dark:border-[#3D281E] flex justify-between text-xs font-bold text-[#765C4B] dark:text-[#B8A495] uppercase">
           <span>{items.length} Products in Catalog</span>
           <span>Tap Price / Stock / Toggle to Edit</span>
         </div>
-        <div className="divide-y divide-stone-100 max-h-[520px] overflow-y-auto">
+        <div className="divide-y divide-[#DFCEBF]/50 dark:divide-[#3D281E]/60 max-h-[520px] overflow-y-auto">
           {items.map((item) => (
-            <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-stone-50/70">
+            <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F5ECE5]/70 dark:hover:bg-[#1A100B]/60">
               <div className="min-w-[180px] flex-1">
-                <p className="font-bold text-stone-900 text-sm">{item.sku_name}</p>
-                <p className="text-xs text-stone-500">
+                <p className="font-bold text-[#231710] dark:text-[#FAF4EE] text-sm">{item.sku_name}</p>
+                <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
                   {item.brand || 'Local'} · {item.category} · Pack: {item.pack_size} {item.unit}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <label className="flex items-center gap-1 text-xs text-stone-600">
+                <label className="flex items-center gap-1 text-xs text-[#765C4B] dark:text-[#B8A495]">
                   ₹
                   <input
                     type="number"
@@ -237,11 +237,11 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
                       const val = Number(e.target.value);
                       if (!Number.isNaN(val) && val !== item.price) handleUpdate(item, { price: val });
                     }}
-                    className="w-16 rounded-lg border border-stone-300 px-2 py-1 text-right font-bold"
+                    className="w-16 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2 py-1 text-right font-bold"
                   />
                 </label>
 
-                <label className="flex items-center gap-1 text-xs text-stone-600">
+                <label className="flex items-center gap-1 text-xs text-[#765C4B] dark:text-[#B8A495]">
                   Qty
                   <input
                     type="number"
@@ -252,7 +252,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
                         handleUpdate(item, { stock_qty: val, in_stock: val > 0 });
                       }
                     }}
-                    className="w-16 rounded-lg border border-stone-300 px-2 py-1 text-right font-bold"
+                    className="w-16 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] text-[#231710] dark:text-[#FAF4EE] px-2 py-1 text-right font-bold"
                   />
                 </label>
 
@@ -261,8 +261,8 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
                   onClick={() => handleUpdate(item, { in_stock: item.in_stock === 0 })}
                   className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
                     item.in_stock === 1
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                      : 'bg-rose-100 text-rose-800 border border-rose-200'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                      : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
                   }`}
                 >
                   {item.in_stock === 1 ? 'In Stock' : 'Out of Stock'}
@@ -271,7 +271,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
                 <button
                   type="button"
                   onClick={() => handleDelete(item.id)}
-                  className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg cursor-pointer"
                   title="Delete SKU"
                 >
                   <Trash2 className="w-4 h-4" />

@@ -101,15 +101,15 @@ export const EditableList: React.FC<Props> = ({
   const lowConfCount = items.filter((it) => it.needs_confirmation || it.confidence < 0.78).length;
 
   return (
-    <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-7 space-y-5 font-['Geist',sans-serif] transition-colors">
+    <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl shadow-[0_12px_36px_rgba(122,76,46,0.08)] border border-[#DFCEBF] dark:border-[#3D281E] p-5 sm:p-7 space-y-5 font-['Geist',sans-serif] transition-colors">
       {/* List Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EADBCE]/60 dark:border-[#3A3026]/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#DFCEBF]/60 dark:border-[#3D281E]/70">
         <div>
-          <h2 className="text-xl font-bold text-[#1C1510] dark:text-[#FFF7F0]">
+          <h2 className="text-xl font-bold text-[#231710] dark:text-[#FAF4EE]">
             {t.yourList} ({items.length})
           </h2>
-          <p className="text-xs text-[#8D7A6C] dark:text-[#A89688] inline-flex items-center gap-1 mt-0.5 font-medium">
-            <WifiSlash weight="bold" className="w-3.5 h-3.5 text-[#E05A1B]" />
+          <p className="text-xs text-[#765C4B] dark:text-[#B8A495] inline-flex items-center gap-1 mt-0.5 font-medium">
+            <WifiSlash weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
             {t.offlineDraftSaved}
           </p>
         </div>
@@ -123,14 +123,14 @@ export const EditableList: React.FC<Props> = ({
       </div>
 
       {budgetSummary && (
-        <div className="rounded-2xl bg-[#FDEEE3] dark:bg-[#362115] border border-[#F6CBB3] dark:border-[#5A3720] px-4 py-3 text-xs sm:text-sm text-[#1C1510] dark:text-[#FFF7F0] font-semibold leading-relaxed">
+        <div className="rounded-2xl bg-[#F1E3D7] dark:bg-[#382317] border border-[#DFCEBF] dark:border-[#523524] px-4 py-3 text-xs sm:text-sm text-[#231710] dark:text-[#FAF4EE] font-semibold leading-relaxed">
           {budgetSummary}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="text-center py-10 text-[#8D7A6C] dark:text-[#A89688] text-sm space-y-2">
-          <p className="text-base font-semibold text-[#1C1510] dark:text-[#FFF7F0]">Your basket is empty</p>
+        <div className="text-center py-10 text-[#765C4B] dark:text-[#B8A495] text-sm space-y-2">
+          <p className="text-base font-semibold text-[#231710] dark:text-[#FAF4EE]">Your basket is empty</p>
           <p className="text-xs">Tap the microphone above or type an item below to begin your list</p>
         </div>
       ) : (
@@ -145,13 +145,13 @@ export const EditableList: React.FC<Props> = ({
                 className={`rounded-2xl border p-4 transition-all shadow-xs ${
                   isLowConf
                     ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800'
-                    : 'bg-[#FAF4EE]/70 dark:bg-[#251D17]/80 border-[#EADBCE] dark:border-[#3A3026] hover:border-[#E05A1B]/50'
+                    : 'bg-[#F5ECE5]/70 dark:bg-[#1A100B]/80 border-[#DFCEBF] dark:border-[#3D281E] hover:border-[#7A4C2E]/50 dark:hover:border-[#C68A5E]/50'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {/* Item Image Emoji + Title Input */}
                   <div className="flex items-center gap-3 flex-1 min-w-[200px]">
-                    <div className="w-10 h-10 rounded-xl bg-[#FFFDF9] dark:bg-[#1E1814] border border-[#EADBCE] dark:border-[#3A3026] flex items-center justify-center text-xl shrink-0 shadow-xs">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF6F0] dark:bg-[#22160F] border border-[#DFCEBF] dark:border-[#3D281E] flex items-center justify-center text-xl shrink-0 shadow-xs">
                       {emoji}
                     </div>
                     <div className="flex-1">
@@ -160,14 +160,14 @@ export const EditableList: React.FC<Props> = ({
                         value={item.product_name_normalized}
                         onChange={(e) => updateItem(idx, { product_name_normalized: e.target.value })}
                         aria-label="Product name"
-                        className="w-full rounded-xl border border-transparent hover:border-[#EADBCE] focus:border-[#E05A1B] bg-transparent px-2 py-1 text-sm sm:text-base font-bold text-[#1C1510] dark:text-[#FFF7F0] focus:bg-[#FFFDF9] dark:focus:bg-[#1E1814] focus:outline-none transition-colors capitalize"
+                        className="w-full rounded-xl border border-transparent hover:border-[#DFCEBF] focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] bg-transparent px-2 py-1 text-sm sm:text-base font-bold text-[#231710] dark:text-[#FAF4EE] focus:bg-[#FAF6F0] dark:focus:bg-[#22160F] focus:outline-none transition-colors capitalize"
                       />
-                      <div className="flex items-center gap-2 text-[11px] text-[#8D7A6C] dark:text-[#A89688] px-2 flex-wrap mt-0.5">
+                      <div className="flex items-center gap-2 text-[11px] text-[#765C4B] dark:text-[#B8A495] px-2 flex-wrap mt-0.5">
                         <span>Spoken: &ldquo;{item.raw_text}&rdquo;</span>
                         {item.brand_preference && (
-                          <span className="font-semibold text-[#E05A1B]">· Brand: {item.brand_preference}</span>
+                          <span className="font-semibold text-[#7A4C2E] dark:text-[#C68A5E]">· Brand: {item.brand_preference}</span>
                         )}
-                        <span className="font-mono font-bold text-[#1C1510] dark:text-[#FFF7F0] bg-[#FFFDF9] dark:bg-[#1E1814] px-1.5 py-0.5 rounded-md border border-[#EADBCE] dark:border-[#3A3026]">
+                        <span className="font-mono font-bold text-[#231710] dark:text-[#FAF4EE] bg-[#FAF6F0] dark:bg-[#22160F] px-1.5 py-0.5 rounded-md border border-[#DFCEBF] dark:border-[#3D281E]">
                           ~₹{item.estimated_price || Math.round((item.quantity || 1) * 65)}
                         </span>
                         {isLowConf ? (
@@ -185,11 +185,11 @@ export const EditableList: React.FC<Props> = ({
 
                   {/* Quantity Stepper (Picture 1 style) */}
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] p-1 shadow-2xs">
+                    <div className="flex items-center rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] p-1 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => incrementQty(idx, -0.5)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#725F53] dark:text-[#C7B5A6] hover:bg-[#F6EDE3] dark:hover:bg-[#2A211B] cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer"
                         title="Decrease"
                       >
                         <Minus weight="bold" className="w-3 h-3" />
@@ -201,12 +201,12 @@ export const EditableList: React.FC<Props> = ({
                         value={item.quantity}
                         onChange={(e) => updateItem(idx, { quantity: Math.max(0.25, Number(e.target.value) || 1) })}
                         aria-label="Quantity"
-                        className="w-12 text-center text-xs sm:text-sm font-bold text-[#1C1510] dark:text-[#FFF7F0] bg-transparent focus:outline-none"
+                        className="w-12 text-center text-xs sm:text-sm font-bold text-[#231710] dark:text-[#FAF4EE] bg-transparent focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => incrementQty(idx, 0.5)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#725F53] dark:text-[#C7B5A6] hover:bg-[#F6EDE3] dark:hover:bg-[#2A211B] cursor-pointer"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer"
                         title="Increase"
                       >
                         <Plus weight="bold" className="w-3 h-3" />
@@ -217,7 +217,7 @@ export const EditableList: React.FC<Props> = ({
                       value={item.unit}
                       onChange={(e) => updateItem(idx, { unit: e.target.value })}
                       aria-label="Unit"
-                      className="rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] px-2.5 py-1.5 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] focus:border-[#E05A1B] focus:outline-none"
+                      className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] px-2.5 py-1.5 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:outline-none"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -232,7 +232,7 @@ export const EditableList: React.FC<Props> = ({
                         type="button"
                         onClick={() => moveItem(idx, -1)}
                         disabled={idx === 0}
-                        className="p-1.5 rounded-lg border border-[#EADBCE] dark:border-[#3A3026] text-[#725F53] dark:text-[#C7B5A6] hover:bg-[#F6EDE3] disabled:opacity-30 cursor-pointer"
+                        className="p-1.5 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] disabled:opacity-30 cursor-pointer"
                         title="Move up"
                       >
                         <ArrowUp weight="bold" className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export const EditableList: React.FC<Props> = ({
                         type="button"
                         onClick={() => moveItem(idx, 1)}
                         disabled={idx === items.length - 1}
-                        className="p-1.5 rounded-lg border border-[#EADBCE] dark:border-[#3A3026] text-[#725F53] dark:text-[#C7B5A6] hover:bg-[#F6EDE3] disabled:opacity-30 cursor-pointer"
+                        className="p-1.5 rounded-lg border border-[#DFCEBF] dark:border-[#3D281E] text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] disabled:opacity-30 cursor-pointer"
                         title="Move down"
                       >
                         <ArrowDown weight="bold" className="w-3.5 h-3.5" />
@@ -264,13 +264,13 @@ export const EditableList: React.FC<Props> = ({
       )}
 
       {/* Quick manual add */}
-      <form onSubmit={addManualItem} className="flex flex-wrap gap-2 pt-3 border-t border-[#EADBCE]/60 dark:border-[#3A3026]/70">
+      <form onSubmit={addManualItem} className="flex flex-wrap gap-2 pt-3 border-t border-[#DFCEBF]/60 dark:border-[#3D281E]/70">
         <input
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Add extra item (e.g. paneer, poha, soap)"
-          className="flex-1 min-w-[160px] rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-3.5 py-2.5 text-xs sm:text-sm text-[#1C1510] dark:text-[#FFF7F0] focus:border-[#E05A1B] focus:outline-none"
+          className="flex-1 min-w-[160px] rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] px-3.5 py-2.5 text-xs sm:text-sm text-[#231710] dark:text-[#FAF4EE] focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:outline-none"
         />
         <input
           type="number"
@@ -278,12 +278,12 @@ export const EditableList: React.FC<Props> = ({
           min="0.25"
           value={newQty}
           onChange={(e) => setNewQty(e.target.value)}
-          className="w-16 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-2 py-2.5 text-xs sm:text-sm font-bold text-center text-[#1C1510] dark:text-[#FFF7F0]"
+          className="w-16 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] px-2 py-2.5 text-xs sm:text-sm font-bold text-center text-[#231710] dark:text-[#FAF4EE]"
         />
         <select
           value={newUnit}
           onChange={(e) => setNewUnit(e.target.value)}
-          className="rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-2.5 py-2.5 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0]"
+          className="rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] px-2.5 py-2.5 text-xs font-bold text-[#231710] dark:text-[#FAF4EE]"
         >
           {UNITS.map((u) => (
             <option key={u} value={u}>
@@ -293,7 +293,7 @@ export const EditableList: React.FC<Props> = ({
         </select>
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#E05A1B] hover:bg-[#C84815] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-4 py-2.5 text-xs sm:text-sm font-bold text-white dark:text-[#140C07] shadow-xs cursor-pointer transition-colors"
         >
           <Plus weight="bold" className="w-4 h-4" /> {t.addItem}
         </button>
@@ -305,7 +305,7 @@ export const EditableList: React.FC<Props> = ({
           type="button"
           onClick={onProceedToStores}
           disabled={loadingStores}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E05A1B] hover:bg-[#C84815] px-6 py-4 text-base sm:text-lg font-bold text-white shadow-[0_6px_24px_rgba(224,90,27,0.35)] transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-6 py-4 text-base sm:text-lg font-bold text-white dark:text-[#140C07] shadow-[0_6px_24px_rgba(122,76,46,0.35)] dark:shadow-[0_6px_24px_rgba(198,138,94,0.35)] transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50"
         >
           <Storefront weight="fill" className="w-5 h-5" />
           <span>{t.findStores}</span>

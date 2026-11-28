@@ -120,8 +120,8 @@ export const OrderTrackingView: React.FC<Props> = ({
 
   if (orders.length === 0) {
     return (
-      <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] p-8 text-center text-[#8D7A6C] dark:text-[#A89688] font-['Geist',sans-serif] space-y-2">
-        <p className="text-base font-bold text-[#1C1510] dark:text-[#FFF7F0]">No orders placed yet</p>
+      <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-8 text-center text-[#765C4B] dark:text-[#B8A495] font-['Geist',sans-serif] space-y-2">
+        <p className="text-base font-bold text-[#231710] dark:text-[#FAF4EE]">No orders placed yet</p>
         <p className="text-xs">Speak your grocery list and compare store quotes to place your first local order</p>
       </div>
     );
@@ -143,21 +143,21 @@ export const OrderTrackingView: React.FC<Props> = ({
         return (
           <div
             key={order.id}
-            className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-6 space-y-4"
+            className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl shadow-[0_12px_36px_rgba(122,76,46,0.08)] border border-[#DFCEBF] dark:border-[#3D281E] p-5 sm:p-6 space-y-4"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#EADBCE]/60 dark:border-[#3A3026]/70">
+            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#DFCEBF]/60 dark:border-[#3D281E]/70">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-[#1C1510] dark:text-[#FFF7F0]">{order.order_number}</h3>
+                  <h3 className="text-lg font-bold text-[#231710] dark:text-[#FAF4EE]">{order.order_number}</h3>
                   <StatusBadge status={order.status} />
                   <StatusBadge status={order.payment_status} label={`Pay: ${order.payment_status.replace(/_/g, ' ')}`} />
                 </div>
-                <p className="text-sm font-bold text-[#E05A1B] dark:text-[#F97316] mt-0.5">{order.store_name}</p>
-                <p className="text-xs text-[#8D7A6C] dark:text-[#A89688]">{order.store_address}</p>
+                <p className="text-sm font-bold text-[#7A4C2E] dark:text-[#C68A5E] mt-0.5">{order.store_name}</p>
+                <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">{order.store_address}</p>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-black text-[#1C1510] dark:text-[#FFF7F0]">₹{order.final_total}</p>
-                <p className="text-xs text-[#8D7A6C] dark:text-[#A89688] font-medium">
+                <p className="text-2xl font-black text-[#231710] dark:text-[#FAF4EE]">₹{order.final_total}</p>
+                <p className="text-xs text-[#765C4B] dark:text-[#B8A495] font-medium">
                   {order.fulfillment_type === 'pickup' ? 'Store Pickup' : 'Home Delivery'}
                 </p>
               </div>
@@ -172,12 +172,12 @@ export const OrderTrackingView: React.FC<Props> = ({
                     <div key={step.key} className="text-center space-y-1">
                       <div
                         className={`h-1.5 rounded-full transition-colors ${
-                          done ? 'bg-[#E05A1B]' : 'bg-[#EADBCE] dark:bg-[#3A3026]'
+                          done ? 'bg-[#7A4C2E] dark:bg-[#C68A5E]' : 'bg-[#DFCEBF] dark:bg-[#3D281E]'
                         }`}
                       />
                       <span
                         className={`text-[10px] block font-semibold ${
-                          done ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+                          done ? 'text-[#7A4C2E] dark:text-[#C68A5E]' : 'text-[#765C4B] dark:text-[#B8A495]'
                         }`}
                       >
                         {step.label}
@@ -190,14 +190,14 @@ export const OrderTrackingView: React.FC<Props> = ({
 
             {/* Items summary */}
             <div className="space-y-1.5">
-              <p className="text-xs font-bold text-[#725F53] dark:text-[#C7B5A6]">Items ({order.items.length}):</p>
-              <div className="divide-y divide-[#EADBCE]/50 dark:divide-[#3A3026]/60 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE]/60 dark:bg-[#251D17]/60 overflow-hidden text-xs">
+              <p className="text-xs font-bold text-[#765C4B] dark:text-[#B8A495]">Items ({order.items.length}):</p>
+              <div className="divide-y divide-[#DFCEBF]/50 dark:divide-[#3D281E]/60 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5]/60 dark:bg-[#1A100B]/60 overflow-hidden text-xs">
                 {order.items.map((it) => (
                   <div key={it.id} className="flex items-center justify-between p-2.5 px-3">
-                    <span className="font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
+                    <span className="font-semibold text-[#231710] dark:text-[#FAF4EE]">
                       {it.item_name} · {it.confirmed_qty || it.requested_qty} {it.unit}
                     </span>
-                    <span className="font-mono font-bold text-[#1C1510] dark:text-[#FFF7F0]">₹{it.line_total}</span>
+                    <span className="font-mono font-bold text-[#231710] dark:text-[#FAF4EE]">₹{it.line_total}</span>
                   </div>
                 ))}
               </div>
@@ -209,17 +209,17 @@ export const OrderTrackingView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => downloadPdf(order)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#251D17] hover:bg-[#F6EDE3] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] px-3.5 py-2 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] cursor-pointer transition-colors"
                 >
-                  <DownloadSimple weight="bold" className="w-3.5 h-3.5 text-[#E05A1B]" />
+                  <DownloadSimple weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
                   <span>Invoice PDF</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onRepeatOrder(order.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#251D17] hover:bg-[#F6EDE3] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] px-3.5 py-2 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] cursor-pointer transition-colors"
                 >
-                  <ArrowCounterClockwise weight="bold" className="w-3.5 h-3.5 text-[#E05A1B]" />
+                  <ArrowCounterClockwise weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
                   <span>{t.repeatOrder}</span>
                 </button>
               </div>
@@ -230,7 +230,7 @@ export const OrderTrackingView: React.FC<Props> = ({
                     type="button"
                     disabled={payingOrderId === order.id}
                     onClick={() => handleUpiPay(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#E05A1B] hover:bg-[#C84815] text-white px-4 py-2 text-xs font-bold shadow-[0_4px_16px_rgba(224,90,27,0.3)] cursor-pointer disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] text-white dark:text-[#140C07] px-4 py-2 text-xs font-bold shadow-[0_4px_16px_rgba(122,76,46,0.3)] cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <CreditCard weight="bold" className="w-3.5 h-3.5" />
                     <span>Pay with UPI (₹{order.final_total})</span>
@@ -239,7 +239,7 @@ export const OrderTrackingView: React.FC<Props> = ({
                     type="button"
                     disabled={payingOrderId === order.id}
                     onClick={() => handleOfflinePay(order, order.fulfillment_type === 'pickup' ? 'pay_at_pickup' : 'cod')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6CBB3] dark:border-[#5A3720] bg-[#FDEEE3] dark:bg-[#362115] text-[#C84815] dark:text-[#F97316] hover:bg-[#FCD8C1] px-3.5 py-2 text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#523524] bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] hover:bg-[#E8D6C6] px-3.5 py-2 text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <span>{order.fulfillment_type === 'pickup' ? 'Pay at Pickup' : 'Cash on Delivery'}</span>
                   </button>
