@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Mic, Store, PackageCheck } from 'lucide-react';
+import {
+  Microphone,
+  Storefront,
+  Package,
+  MapPin,
+  Sparkle,
+  Wallet,
+  Clock,
+  ArrowRight,
+} from '@phosphor-icons/react';
 import {
   apiFetch,
   loadOfflineDraft,
@@ -23,6 +32,15 @@ interface Props {
   defaultAddress: string;
   onToast: (msg: string) => void;
 }
+
+const CATEGORY_CHIPS = [
+  { id: 'atta', emoji: '🌾', label: 'Atta & Dals', sample: '5 kilo Fortune aata aur 1 kilo toor dal' },
+  { id: 'oil', emoji: '🧈', label: 'Oil & Ghee', sample: '1 litre mustard oil aur 500 gram Amul ghee' },
+  { id: 'dairy', emoji: '🥛', label: 'Milk & Eggs', sample: '1 litre Amul doodh aur 6 ande' },
+  { id: 'tea', emoji: '☕', label: 'Tea & Spices', sample: '250 gram Tata tea aur 1 packet haldi' },
+  { id: 'snacks', emoji: '🍪', label: 'Snacks & Biscuits', sample: '2 packet Maggi aur 1 packet Good Day' },
+  { id: 'budget', emoji: '💰', label: 'Budget Basket', sample: 'Rs 1500 mein mahine ka rashan' },
+];
 
 export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToast }) => {
   const [tab, setTab] = useState<'voice' | 'stores' | 'orders'>('voice');
@@ -239,27 +257,86 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
     }
   };
 
+  const handleCategoryClick = (clip: string) => {
+    setTranscript(clip);
+    handleParseTranscript(clip);
+    setTab('voice');
+  };
+
   return (
-    <div className="space-y-5">
-      {/* Mobile-first 3-step Navigation Pills */}
-      <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-stone-200 shadow-xs">
+    <div className="space-y-6 pb-28 font-['Geist',sans-serif]">
+      {/* Top Greeting & Location Banner (Picture 1 style) */}
+      <div className="rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] p-5 sm:p-6 shadow-[0_12px_36px_rgba(224,90,27,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#E05A1B] text-white flex items-center justify-center font-bold text-lg shadow-[0_4px_16px_rgba(224,90,27,0.3)]">
+            {user.name.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#1C1510] dark:text-[#FFF7F0]">
+              Hello, {user.name.split(' ')[0]}!
+            </h2>
+            <div className="flex items-center gap-1.5 text-xs text-[#8D7A6C] dark:text-[#A89688] font-medium mt-0.5">
+              <MapPin weight="fill" className="w-3.5 h-3.5 text-[#E05A1B]" />
+              <span className="truncate max-w-[220px]">{defaultAddress || 'Lajpat Nagar II'}</span>
+              <span>·</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">15 min delivery</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDEEE3] dark:bg-[#362115] border border-[#F6CBB3] dark:border-[#5A3720] px-3.5 py-1.5 text-xs font-bold text-[#C84815] dark:text-[#F97316]">
+            <Sparkle weight="fill" className="w-3.5 h-3.5 text-amber-500" />
+            Save up to 15% with Kirana quotes
+          </span>
+        </div>
+      </div>
+
+      {/* Category Pills Horizontal Scroll (Picture 1 style) */}
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#8D7A6C] dark:text-[#A89688] px-1">
+          Quick Order Categories
+        </p>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {CATEGORY_CHIPS.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => handleCategoryClick(cat.sample)}
+              className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] hover:bg-[#FDEEE3] dark:hover:bg-[#362115] hover:border-[#E05A1B] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] shadow-2xs transition-all cursor-pointer hover:scale-102"
+            >
+              <span className="text-base">{cat.emoji}</span>
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Navigation Step Pills */}
+      <div className="grid grid-cols-3 gap-2 bg-[#F6EDE3] dark:bg-[#2A211B] p-1.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] shadow-xs">
         <button
           type="button"
           onClick={() => setTab('voice')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold transition cursor-pointer ${
-            tab === 'voice' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'voice'
+              ? 'bg-[#E05A1B] text-white shadow-xs'
+              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
           }`}
         >
-          <Mic className="w-4 h-4" /> 1. Speak & List
+          <Microphone weight="bold" className="w-4 h-4" />
+          <span>1. Speak & List ({items.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('stores')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold transition cursor-pointer ${
-            tab === 'stores' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'stores'
+              ? 'bg-[#E05A1B] text-white shadow-xs'
+              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
           }`}
         >
-          <Store className="w-4 h-4" /> 2. Stores & Quote
+          <Storefront weight="bold" className="w-4 h-4" />
+          <span>2. Stores & Quote</span>
         </button>
         <button
           type="button"
@@ -267,16 +344,20 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
             fetchOrders();
             setTab('orders');
           }}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold transition cursor-pointer ${
-            tab === 'orders' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'orders'
+              ? 'bg-[#E05A1B] text-white shadow-xs'
+              : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
           }`}
         >
-          <PackageCheck className="w-4 h-4" /> 3. Orders ({orders.length})
+          <Package weight="bold" className="w-4 h-4" />
+          <span>3. Orders ({orders.length})</span>
         </button>
       </div>
 
+      {/* Tab 1: Voice & Smart Basket */}
       {tab === 'voice' && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <VoiceMicPanel
             lang={lang}
             transcript={transcript}
@@ -296,6 +377,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         </div>
       )}
 
+      {/* Tab 2: Nearby Stores & Live Quotations */}
       {tab === 'stores' && (
         <StoreQuotesView
           lang={lang}
@@ -317,6 +399,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         />
       )}
 
+      {/* Tab 3: Order History & Tracking */}
       {tab === 'orders' && (
         <OrderTrackingView
           lang={lang}
@@ -326,6 +409,49 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
           onToast={onToast}
         />
       )}
+
+      {/* Floating Bottom Navigation Bar (Picture 1 exact layout) */}
+      <div className="fixed bottom-4 inset-x-4 max-w-lg mx-auto z-40 bg-[#FFFDF9]/95 dark:bg-[#1E1814]/95 backdrop-blur-xl border border-[#EADBCE] dark:border-[#3A3026] rounded-full px-4 py-2.5 shadow-[0_16px_40px_rgba(224,90,27,0.22)] flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setTab('voice')}
+          className={`flex flex-col items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer ${
+            tab === 'voice' ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+          }`}
+        >
+          <Microphone weight={tab === 'voice' ? 'fill' : 'bold'} className="w-5 h-5" />
+          <span>Basket ({items.length})</span>
+        </button>
+
+        {/* Center Elevated Voice Action Button (Picture 1 style) */}
+        <div className="relative -mt-6">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('voice');
+              window.scrollTo({ top: 120, behavior: 'smooth' });
+            }}
+            aria-label="Start voice order"
+            className="w-14 h-14 rounded-full bg-[#E05A1B] hover:bg-[#C84815] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(224,90,27,0.45)] hover:scale-105 transition-all cursor-pointer"
+          >
+            <Microphone weight="fill" className="w-7 h-7 animate-pulse" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            fetchOrders();
+            setTab('orders');
+          }}
+          className={`flex flex-col items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer ${
+            tab === 'orders' ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+          }`}
+        >
+          <Package weight={tab === 'orders' ? 'fill' : 'bold'} className="w-5 h-5" />
+          <span>Orders ({orders.length})</span>
+        </button>
+      </div>
     </div>
   );
 };

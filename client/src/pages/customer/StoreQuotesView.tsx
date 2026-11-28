@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { MapPin, Star, Truck, ShoppingBag, CheckSquare, Square, ArrowRight, RefreshCw, AlertCircle } from 'lucide-react';
+import {
+  MapPin,
+  Star,
+  Truck,
+  ShoppingBag,
+  CheckSquare,
+  Square,
+  ArrowRight,
+  ArrowsClockwise,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import type { NearbyStore, QuotationResult } from '../../lib/api';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
@@ -39,20 +49,21 @@ export const StoreQuotesView: React.FC<Props> = ({
   const [note, setNote] = useState('');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 font-['Geist',sans-serif]">
       {/* Store Discovery */}
-      <div className="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-7 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#EADBCE]/60 dark:border-[#3A3026]/70">
           <div>
-            <h2 className="text-xl font-bold text-stone-900">Nearby Kirana Stores</h2>
-            <p className="text-xs text-stone-500">{locationStatus}</p>
+            <h2 className="text-xl font-bold text-[#1C1510] dark:text-[#FFF7F0]">Nearby Kirana Stores</h2>
+            <p className="text-xs text-[#8D7A6C] dark:text-[#A89688] font-medium">{locationStatus}</p>
           </div>
           <button
             type="button"
             onClick={onRequestLocation}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6CBB3] dark:border-[#5A3720] bg-[#FDEEE3] dark:bg-[#362115] px-3.5 py-2 text-xs font-bold text-[#C84815] dark:text-[#F97316] hover:bg-[#FCD8C1] cursor-pointer transition-colors"
           >
-            <MapPin className="w-4 h-4" /> Use My GPS Location
+            <MapPin weight="fill" className="w-4 h-4 text-[#E05A1B]" />
+            <span>Use My GPS Pin</span>
           </button>
         </div>
 
@@ -64,43 +75,43 @@ export const StoreQuotesView: React.FC<Props> = ({
                 key={store.id}
                 type="button"
                 onClick={() => onToggleStore(store.id)}
-                className={`text-left rounded-2xl border p-4 transition cursor-pointer ${
+                className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
                   selected
-                    ? 'border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20'
-                    : 'border-stone-200 bg-stone-50/60 hover:border-stone-300'
+                    ? 'border-[#E05A1B] bg-[#FDEEE3]/60 dark:bg-[#362115]/50 ring-2 ring-[#E05A1B]/20 shadow-xs'
+                    : 'border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE]/50 dark:bg-[#251D17]/50 hover:border-[#E05A1B]/50'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-bold text-stone-900 text-base">{store.name}</p>
-                    <p className="text-xs text-stone-500 mt-0.5">{store.address}</p>
+                    <p className="font-bold text-[#1C1510] dark:text-[#FFF7F0] text-base">{store.name}</p>
+                    <p className="text-xs text-[#8D7A6C] dark:text-[#A89688] mt-0.5">{store.address}</p>
                   </div>
                   {selected ? (
-                    <CheckSquare className="w-5 h-5 text-teal-700 shrink-0" />
+                    <CheckSquare weight="fill" className="w-5 h-5 text-[#E05A1B] shrink-0" />
                   ) : (
-                    <Square className="w-5 h-5 text-stone-400 shrink-0" />
+                    <Square weight="bold" className="w-5 h-5 text-[#8D7A6C] shrink-0" />
                   )}
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-                  <span className="inline-flex items-center gap-1 text-amber-700 font-bold">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" /> {store.rating}
+                  <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
+                    <Star weight="fill" className="w-3.5 h-3.5 text-amber-500" /> {store.rating}
                   </span>
-                  <span className="text-stone-600">{store.distance_km} km</span>
-                  <span className={store.is_open ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}>
+                  <span className="text-[#725F53] dark:text-[#C7B5A6]">{store.distance_km} km</span>
+                  <span className={store.is_open ? 'text-emerald-600 font-semibold' : 'text-rose-500 font-semibold'}>
                     {store.is_open ? '● Open' : '● Closed'}
                   </span>
                 </div>
 
-                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-stone-600">
+                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] text-[#725F53] dark:text-[#C7B5A6]">
                   {store.delivery_available === 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-white border border-stone-200 px-2 py-0.5">
-                      <Truck className="w-3 h-3" /> Delivery ₹{store.delivery_fee}
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFDF9] dark:bg-[#1E1814] border border-[#EADBCE] dark:border-[#3A3026] px-2 py-0.5 font-medium">
+                      <Truck weight="bold" className="w-3 h-3 text-[#E05A1B]" /> Delivery ₹{store.delivery_fee}
                     </span>
                   )}
                   {store.pickup_available === 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-white border border-stone-200 px-2 py-0.5">
-                      <ShoppingBag className="w-3 h-3" /> Free Pickup
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFDF9] dark:bg-[#1E1814] border border-[#EADBCE] dark:border-[#3A3026] px-2 py-0.5 font-medium">
+                      <ShoppingBag weight="bold" className="w-3 h-3 text-[#E05A1B]" /> Free Pickup
                     </span>
                   )}
                 </div>
@@ -113,35 +124,39 @@ export const StoreQuotesView: React.FC<Props> = ({
           type="button"
           onClick={onCompareQuotes}
           disabled={loading || selectedStoreIds.length === 0}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-700 hover:bg-teal-800 px-6 py-3.5 text-base font-bold text-white shadow-sm disabled:opacity-50 cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E05A1B] hover:bg-[#C84815] px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-[0_4px_16px_rgba(224,90,27,0.3)] disabled:opacity-50 cursor-pointer transition-all"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          {t.compareQuotes} ({selectedStoreIds.length})
+          <ArrowsClockwise weight="bold" className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <span>{t.compareQuotes} ({selectedStoreIds.length})</span>
         </button>
       </div>
 
       {/* Real-Time Side-by-Side Quotation Comparison */}
       {quotations.length > 0 && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setFulfillment('delivery')}
-                className={`px-3.5 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  fulfillment === 'delivery' ? 'bg-teal-700 text-white' : 'bg-stone-100 text-stone-700'
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  fulfillment === 'delivery'
+                    ? 'bg-[#E05A1B] text-white shadow-xs'
+                    : 'bg-[#F6EDE3] dark:bg-[#2A211B] text-[#725F53] dark:text-[#C7B5A6]'
                 }`}
               >
-                <Truck className="w-4 h-4" /> {t.delivery}
+                <Truck weight="bold" className="w-4 h-4" /> {t.delivery}
               </button>
               <button
                 type="button"
                 onClick={() => setFulfillment('pickup')}
-                className={`px-3.5 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  fulfillment === 'pickup' ? 'bg-teal-700 text-white' : 'bg-stone-100 text-stone-700'
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  fulfillment === 'pickup'
+                    ? 'bg-[#E05A1B] text-white shadow-xs'
+                    : 'bg-[#F6EDE3] dark:bg-[#2A211B] text-[#725F53] dark:text-[#C7B5A6]'
                 }`}
               >
-                <ShoppingBag className="w-4 h-4" /> {t.pickup}
+                <ShoppingBag weight="bold" className="w-4 h-4" /> {t.pickup}
               </button>
             </div>
             {fulfillment === 'delivery' && (
@@ -150,7 +165,7 @@ export const StoreQuotesView: React.FC<Props> = ({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Delivery address"
-                className="flex-1 min-w-[220px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="flex-1 min-w-[200px] rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-3.5 py-2 text-xs sm:text-sm text-[#1C1510] dark:text-[#FFF7F0] focus:border-[#E05A1B] focus:outline-none"
               />
             )}
             <input
@@ -158,7 +173,7 @@ export const StoreQuotesView: React.FC<Props> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Note for shopkeeper (optional)"
-              className="flex-1 min-w-[180px] rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="flex-1 min-w-[180px] rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-3.5 py-2 text-xs sm:text-sm text-[#1C1510] dark:text-[#FFF7F0] focus:border-[#E05A1B] focus:outline-none"
             />
           </div>
 
@@ -169,20 +184,20 @@ export const StoreQuotesView: React.FC<Props> = ({
               return (
                 <div
                   key={q.quotation_id}
-                  className="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 flex flex-col justify-between space-y-4"
+                  className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-6 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
+                    <div className="flex items-start justify-between gap-2 border-b border-[#EADBCE]/60 dark:border-[#3A3026]/70 pb-3">
                       <div>
-                        <h3 className="text-lg font-extrabold text-stone-900">{q.store.name}</h3>
-                        <p className="text-xs text-stone-500">
+                        <h3 className="text-lg font-bold text-[#1C1510] dark:text-[#FFF7F0]">{q.store.name}</h3>
+                        <p className="text-xs text-[#8D7A6C] dark:text-[#A89688]">
                           {q.store.distance_km !== undefined ? `${q.store.distance_km} km away · ` : ''}
                           ★ {q.store.rating}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-2xl font-black text-teal-800">₹{displayTotal}</p>
-                        <p className="text-[11px] text-stone-500">
+                        <p className="text-2xl font-black text-[#E05A1B] dark:text-[#F97316]">₹{displayTotal}</p>
+                        <p className="text-[11px] text-[#8D7A6C] dark:text-[#A89688] font-medium">
                           {q.available_count} avail · {q.partial_count} partial · {q.unavailable_count} OOS
                         </p>
                       </div>
@@ -190,13 +205,13 @@ export const StoreQuotesView: React.FC<Props> = ({
 
                     <div className="space-y-2">
                       {q.items.map((item) => (
-                        <div key={item.id} className="rounded-xl bg-stone-50 p-3 text-sm space-y-1.5">
+                        <div key={item.id} className="rounded-xl bg-[#FAF4EE] dark:bg-[#251D17] p-3 text-xs sm:text-sm space-y-1.5 border border-[#EADBCE]/50 dark:border-[#3A3026]/60">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="font-semibold text-stone-900">
+                              <p className="font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
                                 {item.matched_name || item.requested_name}
                               </p>
-                              <p className="text-xs text-stone-500">
+                              <p className="text-xs text-[#8D7A6C] dark:text-[#A89688]">
                                 Asked: {item.requested_qty} {item.requested_unit}
                                 {item.match_status !== 'unavailable' &&
                                   ` · Matched: ${item.fulfilled_qty} × ₹${item.unit_price}`}
@@ -204,16 +219,16 @@ export const StoreQuotesView: React.FC<Props> = ({
                             </div>
                             <div className="text-right shrink-0 space-y-1">
                               <StatusBadge status={item.match_status} />
-                              <p className="font-bold text-stone-900">
+                              <p className="font-bold text-[#1C1510] dark:text-[#FFF7F0]">
                                 {item.match_status === 'unavailable' ? '—' : `₹${item.line_total}`}
                               </p>
                             </div>
                           </div>
 
                           {item.alternatives.length > 0 && (
-                            <div className="pt-1 border-t border-stone-200/80">
-                              <p className="text-[11px] font-bold text-amber-800 inline-flex items-center gap-1 mb-1">
-                                <AlertCircle className="w-3 h-3" /> Suggested Alternatives (tap to swap):
+                            <div className="pt-1 border-t border-[#EADBCE]/60 dark:border-[#3A3026]/60">
+                              <p className="text-[11px] font-bold text-[#C84815] dark:text-[#F97316] inline-flex items-center gap-1 mb-1">
+                                <WarningCircle weight="bold" className="w-3.5 h-3.5" /> Suggested Alternatives (tap to swap):
                               </p>
                               <div className="flex flex-wrap gap-1.5">
                                 {item.alternatives.map((alt) => (
@@ -221,7 +236,7 @@ export const StoreQuotesView: React.FC<Props> = ({
                                     key={alt.inventory_id}
                                     type="button"
                                     onClick={() => onSwapAlternative(item.requested_name, alt.sku_name)}
-                                    className="text-xs rounded-lg bg-white border border-amber-300 hover:bg-amber-50 px-2.5 py-1 font-medium text-stone-800 cursor-pointer"
+                                    className="text-xs rounded-lg bg-[#FFFDF9] dark:bg-[#1E1814] border border-[#F6CBB3] hover:bg-[#FDEEE3] px-2.5 py-1 font-semibold text-[#1C1510] dark:text-[#FFF7F0] cursor-pointer"
                                   >
                                     Use {alt.sku_name} (₹{alt.price})
                                   </button>
@@ -234,19 +249,20 @@ export const StoreQuotesView: React.FC<Props> = ({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-100 space-y-3">
-                    <div className="text-xs text-stone-600 flex justify-between">
+                  <div className="pt-3 border-t border-[#EADBCE]/60 dark:border-[#3A3026]/70 space-y-3">
+                    <div className="text-xs text-[#725F53] dark:text-[#C7B5A6] flex justify-between">
                       <span>Subtotal ₹{q.subtotal} + Tax ₹{q.tax_amount} + {fulfillment === 'delivery' ? `Delivery ₹${displayDelivery}` : 'Free Pickup'}</span>
-                      <span className="font-bold text-stone-900">Est. ₹{displayTotal}</span>
+                      <span className="font-bold text-[#1C1510] dark:text-[#FFF7F0]">Est. ₹{displayTotal}</span>
                     </div>
 
                     <button
                       type="button"
                       disabled={loading}
                       onClick={() => onSendOrder(q, fulfillment, address, note)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-600 px-5 py-3.5 text-base font-extrabold text-stone-950 shadow-sm cursor-pointer disabled:opacity-50"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E05A1B] hover:bg-[#C84815] px-5 py-3.5 text-base font-bold text-white shadow-[0_6px_20px_rgba(224,90,27,0.35)] cursor-pointer disabled:opacity-50 transition-all hover:scale-[1.01]"
                     >
-                      {t.sendOrder} <ArrowRight className="w-5 h-5" />
+                      <span>{t.sendOrder}</span>
+                      <ArrowRight weight="bold" className="w-5 h-5" />
                     </button>
                   </div>
                 </div>

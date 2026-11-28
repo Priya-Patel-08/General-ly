@@ -39,24 +39,24 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-[#000000] text-zinc-900 dark:text-zinc-100 pb-16 font-['Geist',sans-serif] transition-colors duration-150">
+    <div className="min-h-screen bg-[#FAF4EE] dark:bg-[#120F0D] text-[#1C1510] dark:text-[#FFF7F0] pb-16 font-['Geist',sans-serif] transition-colors duration-150">
       {/* Shopkeeper Navigation Bar (Distinct Business Slate/Indigo Theme) */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#000000]/90 backdrop-blur border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-30 bg-[#FFFDF9]/90 dark:bg-[#1E1814]/90 backdrop-blur border-b border-[#EADBCE] dark:border-[#3A3026]">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center border border-zinc-800 dark:border-zinc-200 shadow-sm">
-              <Storefront weight="fill" className="w-5 h-5 text-indigo-500 dark:text-indigo-600" />
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+              <Storefront weight="fill" className="w-5 h-5 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
+                <h1 className="text-base font-bold tracking-tight text-[#1C1510] dark:text-[#FFF7F0]">
                   General-ly Partner
                 </h1>
                 <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold px-2 py-0.5 border border-indigo-200 dark:border-indigo-800">
                   {lang === 'hi' ? 'दुकानदार पोर्टल' : 'Shopkeeper portal'}
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:block">
+              <p className="text-xs text-[#7C6859] dark:text-[#A8988B] hidden sm:block">
                 {lang === 'hi' ? 'दुकान का डिजिटल डैशबोर्ड' : 'Digital Kirana store control panel'}
               </p>
             </div>
@@ -67,7 +67,7 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={onToggleLang}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#181818] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] px-2.5 py-1.5 text-xs font-medium text-[#1C1510] dark:text-[#FFF7F0] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
               title="Toggle language"
             >
               <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -78,19 +78,19 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#181818] cursor-pointer transition-colors"
+              className="p-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] cursor-pointer transition-colors"
               aria-label="Toggle color theme"
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
                 <Sun weight="bold" className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon weight="bold" className="w-4 h-4 text-zinc-700" />
+                <Moon weight="bold" className="w-4 h-4 text-[#1C1510]" />
               )}
             </button>
 
             {/* User Chip */}
-            <div className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-100 dark:bg-[#181818] border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4E9DC] dark:bg-[#2A221C] border border-[#EADBCE] dark:border-[#3A3026] px-3 py-1.5 text-xs font-medium text-[#1C1510] dark:text-[#FFF7F0]">
               <UserIcon weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>{user.name.split(' ')[0]}</span>
             </div>
@@ -99,7 +99,7 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-[#181818] px-3 py-1.5 text-xs font-medium cursor-pointer text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FFFDF9] dark:bg-[#1E1814] hover:bg-[#F4E9DC] dark:hover:bg-[#2A221C] px-3 py-1.5 text-xs font-medium cursor-pointer text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-white transition-colors"
               title="Logout"
             >
               <SignOut weight="bold" className="w-3.5 h-3.5" />

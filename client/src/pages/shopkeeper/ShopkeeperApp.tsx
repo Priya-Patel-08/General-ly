@@ -98,7 +98,7 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
 
   if (!activeStore) {
     return (
-      <div className="bg-white rounded-3xl border border-stone-200 p-8 text-center text-stone-600">
+      <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] p-8 text-center text-[#7C6859] dark:text-[#A8988B]">
         Loading your Kirana store dashboard...
       </div>
     );
@@ -107,11 +107,11 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
   return (
     <div className="space-y-5">
       {/* Store Header Banner */}
-      <div className="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Shopkeeper Dashboard</p>
-          <h2 className="text-xl font-extrabold text-stone-900">{activeStore.name}</h2>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Shopkeeper Dashboard</p>
+          <h2 className="text-xl font-extrabold text-[#1C1510] dark:text-[#FFF7F0]">{activeStore.name}</h2>
+          <p className="text-xs text-[#7C6859] dark:text-[#A8988B]">
             {activeStore.address} · Status: {activeStore.approval_status.toUpperCase()}
           </p>
         </div>
@@ -125,10 +125,10 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
             });
             loadStores();
           }}
-          className={`px-4 py-2 rounded-xl text-sm font-bold cursor-pointer ${
+          className={`px-4 py-2 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
             activeStore.is_open === 1
-              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-              : 'bg-rose-100 text-rose-900 border border-rose-300'
+              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+              : 'bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
           }`}
         >
           {activeStore.is_open === 1 ? '● Store Open' : '● Store Closed'}
@@ -136,12 +136,12 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
       </div>
 
       {/* Dashboard Navigation */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-1.5 rounded-2xl border border-stone-200">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#F4E9DC] dark:bg-[#2A221C] p-1.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026]">
         <button
           type="button"
           onClick={() => setTab('orders')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer ${
-            tab === 'orders' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+            tab === 'orders' ? 'bg-indigo-600 text-white shadow-xs' : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#FFFDF9]/60 dark:hover:bg-[#1E1814]/60'
           }`}
         >
           <Bell className="w-4 h-4" /> {t.shopQueue} ({storeOrders.filter((o) => o.status === 'new').length})
@@ -149,8 +149,8 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
         <button
           type="button"
           onClick={() => setTab('inventory')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer ${
-            tab === 'inventory' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+            tab === 'inventory' ? 'bg-indigo-600 text-white shadow-xs' : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#FFFDF9]/60 dark:hover:bg-[#1E1814]/60'
           }`}
         >
           <Boxes className="w-4 h-4" /> {t.inventory}
@@ -158,8 +158,8 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
         <button
           type="button"
           onClick={() => setTab('insights')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer ${
-            tab === 'insights' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+            tab === 'insights' ? 'bg-indigo-600 text-white shadow-xs' : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#FFFDF9]/60 dark:hover:bg-[#1E1814]/60'
           }`}
         >
           <BarChart3 className="w-4 h-4" /> {t.insights}
@@ -167,8 +167,8 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
         <button
           type="button"
           onClick={() => setTab('profile')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer ${
-            tab === 'profile' ? 'bg-teal-700 text-white' : 'text-stone-600 hover:bg-stone-100'
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+            tab === 'profile' ? 'bg-indigo-600 text-white shadow-xs' : 'text-[#7C6859] dark:text-[#A8988B] hover:text-[#1C1510] dark:hover:text-[#FFF7F0] hover:bg-[#FFFDF9]/60 dark:hover:bg-[#1E1814]/60'
           }`}
         >
           <Settings className="w-4 h-4" /> {t.storeProfile}
@@ -179,35 +179,35 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
       {tab === 'inventory' && <InventoryManager lang={lang} storeId={activeStore.id} onToast={onToast} />}
       {tab === 'insights' && <DemandInsights storeId={activeStore.id} />}
       {tab === 'profile' && (
-        <form onSubmit={handleSaveProfile} className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
-          <h3 className="text-lg font-extrabold text-stone-900">Store Profile Settings</h3>
+        <form onSubmit={handleSaveProfile} className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] p-5 space-y-4 shadow-xs">
+          <h3 className="text-lg font-extrabold text-[#1C1510] dark:text-[#FFF7F0]">Store Profile Settings</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-stone-700">
+            <label className="text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
               Store Name
-              <input name="name" defaultValue={activeStore.name} className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2" />
+              <input name="name" defaultValue={activeStore.name} className="mt-1 w-full rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] px-3 py-2 text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600" />
             </label>
-            <label className="text-sm font-semibold text-stone-700">
+            <label className="text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
               Opening Hours
-              <input name="opening_hours" defaultValue={activeStore.opening_hours} className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2" />
+              <input name="opening_hours" defaultValue={activeStore.opening_hours} className="mt-1 w-full rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] px-3 py-2 text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600" />
             </label>
-            <label className="text-sm font-semibold text-stone-700 sm:col-span-2">
+            <label className="text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0] sm:col-span-2">
               Address
-              <input name="address" defaultValue={activeStore.address} className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2" />
+              <input name="address" defaultValue={activeStore.address} className="mt-1 w-full rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] px-3 py-2 text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600" />
             </label>
-            <label className="text-sm font-semibold text-stone-700">
+            <label className="text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
               Delivery Radius (km)
-              <input name="delivery_radius_km" type="number" step="0.5" defaultValue={activeStore.delivery_radius_km} className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2" />
+              <input name="delivery_radius_km" type="number" step="0.5" defaultValue={activeStore.delivery_radius_km} className="mt-1 w-full rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] px-3 py-2 text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600" />
             </label>
-            <label className="text-sm font-semibold text-stone-700">
+            <label className="text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
               Delivery Fee (₹)
-              <input name="delivery_fee" type="number" defaultValue={activeStore.delivery_fee} className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2" />
+              <input name="delivery_fee" type="number" defaultValue={activeStore.delivery_fee} className="mt-1 w-full rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] px-3 py-2 text-[#1C1510] dark:text-[#FFF7F0] focus:outline-none focus:border-indigo-600" />
             </label>
           </div>
-          <label className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700">
-            <input type="checkbox" name="is_open" defaultChecked={activeStore.is_open === 1} /> Store currently open for orders
+          <label className="inline-flex items-center gap-2 text-sm font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
+            <input type="checkbox" name="is_open" defaultChecked={activeStore.is_open === 1} className="w-4 h-4 rounded text-indigo-600 accent-indigo-600" /> Store currently open for orders
           </label>
           <div>
-            <button type="submit" className="rounded-xl bg-teal-700 hover:bg-teal-800 px-5 py-2.5 text-sm font-bold text-white cursor-pointer">
+            <button type="submit" className="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition-colors shadow-xs">
               Save Store Profile
             </button>
           </div>

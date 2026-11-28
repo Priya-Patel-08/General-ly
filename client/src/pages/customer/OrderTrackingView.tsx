@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { CreditCard, Download, RotateCcw, Truck, ShoppingBag, CheckCircle2, Clock } from 'lucide-react';
+import {
+  CreditCard,
+  DownloadSimple,
+  ArrowCounterClockwise,
+  Truck,
+  ShoppingBag,
+  CheckCircle,
+  Clock,
+} from '@phosphor-icons/react';
 import { apiFetch, getAuthToken, type Order } from '../../lib/api';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
@@ -16,7 +24,7 @@ const TIMELINE_STEPS = [
   { key: 'new', label: 'Sent' },
   { key: 'accepted', label: 'Bill Confirmed' },
   { key: 'packed', label: 'Packed' },
-  { key: 'out_for_delivery', label: 'On the Way / Ready' },
+  { key: 'out_for_delivery', label: 'On Way / Ready' },
   { key: 'completed', label: 'Completed' },
 ];
 
@@ -112,14 +120,15 @@ export const OrderTrackingView: React.FC<Props> = ({
 
   if (orders.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-stone-200 p-8 text-center text-stone-500">
-        No orders yet. Speak your grocery list and request a store quote to place your first order!
+      <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl border border-[#EADBCE] dark:border-[#3A3026] p-8 text-center text-[#8D7A6C] dark:text-[#A89688] font-['Geist',sans-serif] space-y-2">
+        <p className="text-base font-bold text-[#1C1510] dark:text-[#FFF7F0]">No orders placed yet</p>
+        <p className="text-xs">Speak your grocery list and compare store quotes to place your first local order</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5 font-['Geist',sans-serif]">
       {orders.map((order) => {
         const activeIdx =
           order.status === 'ready_for_pickup'
@@ -132,20 +141,23 @@ export const OrderTrackingView: React.FC<Props> = ({
           order.status !== 'cancelled';
 
         return (
-          <div key={order.id} className="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+          <div
+            key={order.id}
+            className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#EADBCE]/60 dark:border-[#3A3026]/70">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-extrabold text-stone-900">{order.order_number}</h3>
+                  <h3 className="text-lg font-bold text-[#1C1510] dark:text-[#FFF7F0]">{order.order_number}</h3>
                   <StatusBadge status={order.status} />
                   <StatusBadge status={order.payment_status} label={`Pay: ${order.payment_status.replace(/_/g, ' ')}`} />
                 </div>
-                <p className="text-sm font-semibold text-teal-800 mt-0.5">{order.store_name}</p>
-                <p className="text-xs text-stone-500">{order.store_address}</p>
+                <p className="text-sm font-bold text-[#E05A1B] dark:text-[#F97316] mt-0.5">{order.store_name}</p>
+                <p className="text-xs text-[#8D7A6C] dark:text-[#A89688]">{order.store_address}</p>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-black text-stone-900">₹{order.final_total}</p>
-                <p className="text-xs text-stone-500">
+                <p className="text-2xl font-black text-[#1C1510] dark:text-[#FFF7F0]">₹{order.final_total}</p>
+                <p className="text-xs text-[#8D7A6C] dark:text-[#A89688] font-medium">
                   {order.fulfillment_type === 'pickup' ? 'Store Pickup' : 'Home Delivery'}
                 </p>
               </div>
@@ -157,130 +169,82 @@ export const OrderTrackingView: React.FC<Props> = ({
                 {TIMELINE_STEPS.map((step, i) => {
                   const done = activeIdx >= i;
                   return (
-                    <div key={step.key} className="text-center">
-                      <div className={`h-2 rounded-full ${done ? 'bg-teal-600' : 'bg-stone-200'}`} />
-                      <p className={`text-[11px] mt-1 font-semibold ${done ? 'text-teal-800' : 'text-stone-400'}`}>
+                    <div key={step.key} className="text-center space-y-1">
+                      <div
+                        className={`h-1.5 rounded-full transition-colors ${
+                          done ? 'bg-[#E05A1B]' : 'bg-[#EADBCE] dark:bg-[#3A3026]'
+                        }`}
+                      />
+                      <span
+                        className={`text-[10px] block font-semibold ${
+                          done ? 'text-[#E05A1B] dark:text-[#F97316]' : 'text-[#8D7A6C] dark:text-[#A89688]'
+                        }`}
+                      >
                         {step.label}
-                      </p>
+                      </span>
                     </div>
                   );
                 })}
               </div>
             )}
 
-            {order.status === 'new' && (
-              <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900 flex items-center gap-2">
-                <Clock className="w-4 h-4 shrink-0" />
-                Waiting for {order.store_name} to check stock and confirm your final bill.
-              </div>
-            )}
-
-            {order.shopkeeper_note && (
-              <div className="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-2.5 text-sm text-sky-900">
-                <strong>Shopkeeper note:</strong> {order.shopkeeper_note}
-              </div>
-            )}
-
-            {/* Itemized Bill */}
-            <div className="rounded-2xl bg-stone-50 border border-stone-200 p-3.5 space-y-2 text-sm">
-              {order.items.map((it) => (
-                <div key={it.id} className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="font-semibold text-stone-900">{it.item_name}</span>
-                    <span className="text-xs text-stone-500 ml-2">
-                      {it.confirmed_qty} {it.unit} × ₹{it.unit_price}
+            {/* Items summary */}
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold text-[#725F53] dark:text-[#C7B5A6]">Items ({order.items.length}):</p>
+              <div className="divide-y divide-[#EADBCE]/50 dark:divide-[#3A3026]/60 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE]/60 dark:bg-[#251D17]/60 overflow-hidden text-xs">
+                {order.items.map((it) => (
+                  <div key={it.id} className="flex items-center justify-between p-2.5 px-3">
+                    <span className="font-semibold text-[#1C1510] dark:text-[#FFF7F0]">
+                      {it.item_name} · {it.confirmed_qty || it.requested_qty} {it.unit}
                     </span>
-                    {it.alternative_suggestion && (
-                      <p className="text-xs text-indigo-700">Alt: {it.alternative_suggestion}</p>
-                    )}
+                    <span className="font-mono font-bold text-[#1C1510] dark:text-[#FFF7F0]">₹{it.line_total}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={it.status} />
-                    <span className="font-bold text-stone-900 w-16 text-right">₹{it.line_total}</span>
-                  </div>
-                </div>
-              ))}
-              <div className="pt-2 border-t border-stone-200 flex justify-between text-xs text-stone-600">
-                <span>Subtotal ₹{order.subtotal} · Tax ₹{order.tax_amount} · Delivery ₹{order.delivery_fee}</span>
-                <span className="font-bold text-stone-900">Final: ₹{order.final_total}</span>
+                ))}
               </div>
             </div>
 
-            {/* Payment & Fulfillment Choice once Shopkeeper confirms bill */}
-            {canPay && (
-              <div className="rounded-2xl bg-teal-50/70 border border-teal-200 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-teal-950 inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-teal-700" /> Final Bill Confirmed! Choose delivery & pay:
-                  </p>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchFulfillment(order, 'delivery')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
-                        order.fulfillment_type === 'delivery' ? 'bg-teal-700 text-white' : 'bg-white border border-stone-300'
-                      }`}
-                    >
-                      <Truck className="w-3.5 h-3.5" /> Delivery
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchFulfillment(order, 'pickup')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
-                        order.fulfillment_type === 'pickup' ? 'bg-teal-700 text-white' : 'bg-white border border-stone-300'
-                      }`}
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" /> Pickup
-                    </button>
-                  </div>
-                </div>
+            {/* Action buttons: Pay, Invoice, Repeat */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadPdf(order)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#251D17] hover:bg-[#F6EDE3] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] cursor-pointer transition-colors"
+                >
+                  <DownloadSimple weight="bold" className="w-3.5 h-3.5 text-[#E05A1B]" />
+                  <span>Invoice PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRepeatOrder(order.id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#251D17] hover:bg-[#F6EDE3] px-3.5 py-2 text-xs font-bold text-[#1C1510] dark:text-[#FFF7F0] cursor-pointer transition-colors"
+                >
+                  <ArrowCounterClockwise weight="bold" className="w-3.5 h-3.5 text-[#E05A1B]" />
+                  <span>{t.repeatOrder}</span>
+                </button>
+              </div>
 
+              {canPay && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    value={upiVpa}
-                    onChange={(e) => setUpiVpa(e.target.value)}
-                    placeholder="yourname@okicici"
-                    className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm w-44"
-                  />
                   <button
                     type="button"
                     disabled={payingOrderId === order.id}
                     onClick={() => handleUpiPay(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 px-4 py-2.5 text-sm font-bold text-white cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#E05A1B] hover:bg-[#C84815] text-white px-4 py-2 text-xs font-bold shadow-[0_4px_16px_rgba(224,90,27,0.3)] cursor-pointer disabled:opacity-50 transition-colors"
                   >
-                    <CreditCard className="w-4 h-4" /> {t.payNowUpi}
+                    <CreditCard weight="bold" className="w-3.5 h-3.5" />
+                    <span>Pay with UPI (₹{order.final_total})</span>
                   </button>
                   <button
                     type="button"
                     disabled={payingOrderId === order.id}
-                    onClick={() =>
-                      handleOfflinePay(order, order.fulfillment_type === 'pickup' ? 'pay_at_pickup' : 'cod')
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 px-4 py-2.5 text-sm font-bold text-stone-800 cursor-pointer"
+                    onClick={() => handleOfflinePay(order, order.fulfillment_type === 'pickup' ? 'pay_at_pickup' : 'cod')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6CBB3] dark:border-[#5A3720] bg-[#FDEEE3] dark:bg-[#362115] text-[#C84815] dark:text-[#F97316] hover:bg-[#FCD8C1] px-3.5 py-2 text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors"
                   >
-                    {order.fulfillment_type === 'pickup' ? t.payPickup : t.payCod}
+                    <span>{order.fulfillment_type === 'pickup' ? 'Pay at Pickup' : 'Cash on Delivery'}</span>
                   </button>
                 </div>
-              </div>
-            )}
-
-            {/* Actions: PDF Invoice & 1-Tap Repeat */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => downloadPdf(order)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-3.5 py-2 text-xs font-bold text-stone-800 cursor-pointer"
-              >
-                <Download className="w-4 h-4" /> {t.downloadInvoice}
-              </button>
-              <button
-                type="button"
-                onClick={() => onRepeatOrder(order.id)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-950 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" /> {t.repeatOrder}
-              </button>
+              )}
             </div>
           </div>
         );

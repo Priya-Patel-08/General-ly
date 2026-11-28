@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Sparkles, Wallet, Volume2, Loader2 } from 'lucide-react';
+import {
+  Microphone,
+  MicrophoneSlash,
+  Sparkle,
+  Wallet,
+  Waveform,
+  CircleNotch,
+} from '@phosphor-icons/react';
 import { createSpeechController } from '../../lib/speech';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
 
@@ -100,19 +107,21 @@ export const VoiceMicPanel: React.FC<Props> = ({
   const transcribing = speechStatus === 'transcribing';
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-5">
+    <div className="bg-[#FFFDF9] dark:bg-[#1E1814] rounded-3xl shadow-[0_12px_36px_rgba(224,90,27,0.08)] border border-[#EADBCE] dark:border-[#3A3026] p-5 sm:p-7 space-y-6 font-['Geist',sans-serif] transition-colors">
       {/* Mode + Speech Language toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl bg-stone-100 p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-2xl bg-[#F6EDE3] dark:bg-[#2A211B] p-1 border border-[#EADBCE]/50 dark:border-[#3A3026]">
           <button
             type="button"
             onClick={() => setBudgetMode(false)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
-              !budgetMode ? 'bg-white text-teal-800 shadow-xs' : 'text-stone-600'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              !budgetMode
+                ? 'bg-[#E05A1B] text-white shadow-xs'
+                : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Volume2 className="w-4 h-4" /> Voice List
+              <Waveform weight="bold" className="w-3.5 h-3.5" /> Voice list
             </span>
           </button>
           <button
@@ -121,23 +130,27 @@ export const VoiceMicPanel: React.FC<Props> = ({
               setBudgetMode(true);
               if (!transcript) onTranscriptChange('Rs 1500 mein mahine ka rashan');
             }}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
-              budgetMode ? 'bg-amber-500 text-white shadow-xs' : 'text-stone-600'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              budgetMode
+                ? 'bg-[#E05A1B] text-white shadow-xs'
+                : 'text-[#725F53] dark:text-[#C7B5A6] hover:text-[#1C1510]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Wallet className="w-4 h-4" /> Budget Rashan
+              <Wallet weight="bold" className="w-3.5 h-3.5" /> Budget rashan
             </span>
           </button>
         </div>
 
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-stone-500">Mic Lang:</span>
+          <span className="text-[#8D7A6C] dark:text-[#A89688] font-medium">Mic:</span>
           <button
             type="button"
             onClick={() => setSpeechLang('hi')}
-            className={`px-2.5 py-1 rounded-lg font-medium border ${
-              speechLang === 'hi' ? 'bg-teal-50 border-teal-600 text-teal-800' : 'border-stone-200 text-stone-600'
+            className={`px-2.5 py-1 rounded-xl font-semibold border transition-colors cursor-pointer ${
+              speechLang === 'hi'
+                ? 'bg-[#FDEEE3] dark:bg-[#362115] border-[#F6CBB3] dark:border-[#5A3720] text-[#E05A1B] dark:text-[#F97316]'
+                : 'border-[#EADBCE] dark:border-[#3A3026] text-[#725F53] dark:text-[#C7B5A6]'
             }`}
           >
             हिंदी / Hinglish
@@ -145,8 +158,10 @@ export const VoiceMicPanel: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSpeechLang('en')}
-            className={`px-2.5 py-1 rounded-lg font-medium border ${
-              speechLang === 'en' ? 'bg-teal-50 border-teal-600 text-teal-800' : 'border-stone-200 text-stone-600'
+            className={`px-2.5 py-1 rounded-xl font-semibold border transition-colors cursor-pointer ${
+              speechLang === 'en'
+                ? 'bg-[#FDEEE3] dark:bg-[#362115] border-[#F6CBB3] dark:border-[#5A3720] text-[#E05A1B] dark:text-[#F97316]'
+                : 'border-[#EADBCE] dark:border-[#3A3026] text-[#725F53] dark:text-[#C7B5A6]'
             }`}
           >
             English (IN)
@@ -154,72 +169,103 @@ export const VoiceMicPanel: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Big Accessible Mic Button */}
-      <div className="flex flex-col items-center text-center py-2 space-y-3">
-        <button
-          type="button"
-          onClick={toggleMic}
-          disabled={transcribing}
-          aria-label={listening ? t.listening : t.tapToSpeak}
-          className={`w-28 h-28 rounded-full flex items-center justify-center text-white shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-70 ${
-            transcribing
-              ? 'bg-amber-600'
-              : listening
-                ? 'bg-rose-600 hover:bg-rose-700 mic-pulse'
-                : 'bg-teal-700 hover:bg-teal-800'
-          }`}
-        >
-          {transcribing ? (
-            <Loader2 className="w-12 h-12 animate-spin" />
-          ) : listening ? (
-            <MicOff className="w-12 h-12" />
-          ) : (
-            <Mic className="w-12 h-12" />
+      {/* Prominent Circular Mic Button (Picture 1 style with Acoustic Pulsing Rings) */}
+      <div className="flex flex-col items-center text-center py-2 space-y-4">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={toggleMic}
+            disabled={transcribing}
+            aria-label={listening ? t.listening : t.tapToSpeak}
+            className={`w-28 h-28 rounded-full flex items-center justify-center text-white shadow-[0_12px_32px_rgba(224,90,27,0.35)] transition-all active:scale-95 cursor-pointer disabled:opacity-70 relative z-10 ${
+              transcribing
+                ? 'bg-amber-600'
+                : listening
+                ? 'bg-rose-600 hover:bg-rose-700'
+                : 'bg-[#E05A1B] hover:bg-[#C84815] dark:bg-[#F97316] dark:hover:bg-[#EA580C]'
+            }`}
+          >
+            {transcribing ? (
+              <CircleNotch weight="bold" className="w-12 h-12 animate-spin" />
+            ) : listening ? (
+              <MicrophoneSlash weight="fill" className="w-12 h-12" />
+            ) : (
+              <Microphone weight="fill" className="w-12 h-12" />
+            )}
+          </button>
+
+          {/* Animated acoustic radar wave ripples when listening */}
+          {listening && (
+            <>
+              <div className="absolute inset-0 rounded-full border-4 border-rose-500 acoustic-ring-1 pointer-events-none" />
+              <div className="absolute inset-0 rounded-full border-4 border-rose-500 acoustic-ring-2 pointer-events-none" />
+            </>
           )}
-        </button>
-        <div>
-          <p className="text-lg font-bold text-stone-900">
+
+          {!listening && !transcribing && (
+            <div className="absolute inset-0 rounded-full border-2 border-[#E05A1B]/40 acoustic-ring-1 pointer-events-none" />
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-xl font-bold text-[#1C1510] dark:text-[#FFF7F0]">
             {transcribing
               ? 'Transcribing with local Whisper...'
               : listening
-                ? `${t.listening} (${seconds}s)`
-                : t.tapToSpeak}
+              ? `${t.listening} (${seconds}s)`
+              : t.tapToSpeak}
           </p>
-          <p className="text-sm text-stone-500 max-w-md">
+          <p className="text-xs sm:text-sm text-[#725F53] dark:text-[#C7B5A6] max-w-md mx-auto [text-wrap:pretty]">
             {listening && speechMode === 'local-recorder'
-              ? 'Recording locally on your mic — tap the red button when done speaking.'
+              ? 'Recording locally on your mic. Tap the red button when done speaking'
               : t.speakHint}
           </p>
+
+          {/* Soundwave bars indicator when listening */}
+          {listening && (
+            <div className="flex items-center justify-center gap-1 h-5 pt-1">
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-1" />
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-2" />
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-3" />
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-4" />
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-2" />
+              <div className="w-1 bg-rose-500 rounded-full animate-wave-1" />
+            </div>
+          )}
         </div>
       </div>
 
       {speechError && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-4 py-3 text-xs font-semibold text-amber-900 dark:text-amber-200">
           {speechError}
         </div>
       )}
 
       {/* Live Transcript / Typing Input */}
       <form onSubmit={handleSubmit} className="space-y-3">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500">
-          {budgetMode ? 'Budget Prompt (₹)' : 'Live Transcript / Text Input'}
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#8D7A6C] dark:text-[#A89688]">
+          {budgetMode ? 'Budget prompt in rupees' : 'Live transcript or type grocery list'}
         </label>
         <textarea
           rows={3}
           value={transcript}
           onChange={(e) => onTranscriptChange(e.target.value)}
           placeholder={budgetMode ? 'e.g. Rs 1500 mein mahine ka rashan' : t.orTypeList}
-          className="w-full rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-base text-stone-900 focus:border-teal-600 focus:bg-white focus:outline-none"
+          className="w-full rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#181310] px-4 py-3 text-sm font-medium text-[#1C1510] dark:text-[#FFF7F0] focus:border-[#E05A1B] dark:focus:border-[#F97316] focus:bg-[#FFFDF9] dark:focus:bg-[#1E1814] focus:outline-none transition-colors"
         />
 
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
             disabled={loading || !transcript.trim()}
-            className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 py-3.5 text-base font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+            className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E05A1B] hover:bg-[#C84815] dark:bg-[#F97316] dark:hover:bg-[#EA580C] px-5 py-3.5 text-sm font-bold text-white shadow-[0_4px_16px_rgba(224,90,27,0.3)] disabled:opacity-50 cursor-pointer transition-all"
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-            {budgetMode ? t.budgetModeBtn : t.parseBtn}
+            {loading ? (
+              <CircleNotch weight="bold" className="w-5 h-5 animate-spin" />
+            ) : (
+              <Sparkle weight="bold" className="w-5 h-5" />
+            )}
+            <span>{budgetMode ? t.budgetModeBtn : t.parseBtn}</span>
           </button>
 
           {!budgetMode && (
@@ -234,10 +280,10 @@ export const VoiceMicPanel: React.FC<Props> = ({
                 onTranscriptChange(p);
                 onBuildBudgetPlan(p);
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#F6CBB3] dark:border-[#5A3720] bg-[#FDEEE3] dark:bg-[#362115] px-4 py-3.5 text-xs font-bold text-[#C84815] dark:text-[#F97316] hover:bg-[#FCD8C1] dark:hover:bg-[#472B1C] cursor-pointer transition-colors"
             >
-              <Wallet className="w-4 h-4" />
-              ₹1500 Rashan
+              <Wallet weight="bold" className="w-4 h-4" />
+              <span>₹1500 rashan</span>
             </button>
           )}
         </div>
@@ -245,7 +291,7 @@ export const VoiceMicPanel: React.FC<Props> = ({
 
       {/* One-tap Demo Sample Prompts */}
       <div className="pt-1">
-        <p className="text-xs font-semibold text-stone-500 mb-2">{t.samplePrompts}</p>
+        <p className="text-xs font-semibold text-[#8D7A6C] dark:text-[#A89688] mb-2">{t.samplePrompts}</p>
         <div className="flex flex-wrap gap-2">
           {SAMPLE_CLIPS.map((clip) => (
             <button
@@ -256,9 +302,9 @@ export const VoiceMicPanel: React.FC<Props> = ({
                 onTranscriptChange(clip.text);
                 onParseTranscript(clip.text);
               }}
-              className="text-xs font-medium rounded-full bg-stone-100 hover:bg-teal-50 hover:text-teal-800 border border-stone-200 px-3 py-1.5 transition cursor-pointer"
+              className="text-xs font-semibold rounded-xl bg-[#F6EDE3] dark:bg-[#2A211B] hover:bg-[#FDEEE3] dark:hover:bg-[#362115] text-[#725F53] dark:text-[#C7B5A6] hover:text-[#E05A1B] dark:hover:text-[#F97316] border border-[#EADBCE] dark:border-[#3A3026] px-3 py-1.5 transition-colors cursor-pointer"
             >
-              ▶ {clip.label}
+              🎙️ {clip.label}
             </button>
           ))}
         </div>
