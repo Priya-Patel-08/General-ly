@@ -28,6 +28,7 @@ import { VoiceMicPanel } from './VoiceMicPanel';
 import { EditableList } from './EditableList';
 import { StoreQuotesView } from './StoreQuotesView';
 import { OrderTrackingView } from './OrderTrackingView';
+import { GrihaUdyogBuyer } from './GrihaUdyogBuyer';
 
 interface Props {
   lang: UiLanguage;
@@ -42,11 +43,12 @@ const CATEGORY_CHIPS = [
   { id: 'dairy', emoji: '🥛', label: 'Milk & Eggs', sample: '1 litre Amul doodh aur 6 ande' },
   { id: 'tea', emoji: '☕', label: 'Tea & Spices', sample: '250 gram Tata tea aur 1 packet haldi' },
   { id: 'snacks', emoji: '🍪', label: 'Snacks & Biscuits', sample: '2 packet Maggi aur 1 packet Good Day' },
+  { id: 'papad', emoji: '🫓', label: 'Ghar Ka Papad', sample: '2 packet Moong Dal Papad' },
   { id: 'budget', emoji: '💰', label: 'Budget Basket', sample: 'Rs 1500 mein mahine ka rashan' },
 ];
 
 export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToast }) => {
-  const [tab, setTab] = useState<'voice' | 'stores' | 'orders' | 'udhaar'>('voice');
+  const [tab, setTab] = useState<'voice' | 'stores' | 'orders' | 'udhaar' | 'papad'>('voice');
   const [transcript, setTranscript] = useState(() => loadOfflineDraft()?.transcript || '');
   const [items, setItems] = useState<ParsedItem[]>(() => loadOfflineDraft()?.items || []);
   const [budgetSummary, setBudgetSummary] = useState<string | null>(null);
@@ -279,7 +281,11 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
     }
   };
 
-  const handleCategoryClick = (clip: string) => {
+  const handleCategoryClick = (catId: string, clip: string) => {
+    if (catId === 'papad') {
+      setTab('papad');
+      return;
+    }
     setTranscript(clip);
     handleParseTranscript(clip);
     setTab('voice');
@@ -324,7 +330,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
             <button
               key={cat.id}
               type="button"
-              onClick={() => handleCategoryClick(cat.sample)}
+              onClick={() => handleCategoryClick(cat.id, cat.sample)}
               className="shrink-0 flex items-center gap-2 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] hover:bg-[#F1E3D7] dark:hover:bg-[#382317] hover:border-[#7A4C2E] dark:hover:border-[#C68A5E] px-3.5 py-2 text-xs font-bold text-[#231710] dark:text-[#FAF4EE] shadow-2xs transition-all cursor-pointer hover:scale-102"
             >
               <span className="text-base">{cat.emoji}</span>
@@ -335,7 +341,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       </div>
 
       {/* Navigation Step Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
         <button
           type="button"
           onClick={() => setTab('voice')}
@@ -389,6 +395,18 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         >
           <BookOpen weight="bold" className="w-4 h-4" />
           <span>4. Udhaar ({myUdhaarTotal > 0 ? `₹${myUdhaarTotal}` : '₹0'})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('papad')}
+          className={`col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'papad'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
+          }`}
+        >
+          <span>🫓</span>
+          <span>5. Griha Udyog</span>
         </button>
       </div>
 
@@ -548,6 +566,19 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
             </div>
           </div>
         </div>
+      )}
+
+      {/* Tab 5: Griha Udyog (Homemade Papad & Women Homemakers) */}
+      {tab === 'papad' && (
+        <GrihaUdyogBuyer
+          lang={lang}
+          user={user}
+          defaultAddress={defaultAddress}
+          onToast={onToast}
+          onAddToBasket={(item) => {
+            setItems((prev) => [...prev, item]);
+          }}
+        />
       )}
 
       {/* Floating Bottom Navigation Bar (Picture 1 exact layout) */}

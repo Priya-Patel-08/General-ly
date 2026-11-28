@@ -55,6 +55,7 @@ export const CATALOG_PRODUCTS = [
     { canonical: 'shampoo', en: 'Clinic Plus Strong Shampoo', hi: 'शैम्पू', category: 'Personal & Home Care', unit: 'bottle', packSize: 1, basePrice: 115, brand: 'Clinic Plus', aliases: ['shampoo'], gst: 18 },
     { canonical: 'incense sticks', en: 'Mangaldeep Sandal Agarbatti', hi: 'अगरबत्ती', category: 'Pooja & Misc', unit: 'packet', packSize: 1, basePrice: 25, brand: 'Mangaldeep', aliases: ['agarbatti', 'incense sticks'], gst: 5 },
     { canonical: 'matchbox', en: 'Ship Safety Matchbox (Pack of 5)', hi: 'माचिस', category: 'Pooja & Misc', unit: 'packet', packSize: 1, basePrice: 15, brand: 'Ship', aliases: ['matchbox', 'machis'], gst: 12 },
+    { canonical: 'papad (ghar ka papad)', en: 'Shanta Ben Moong Papad', hi: 'घर का मूंग पापड़', category: 'Snacks & Bakery', unit: 'packet', packSize: 1, basePrice: 60, brand: 'Griha Udyog', aliases: ['papad', 'papads', 'ghar ka papad', 'moong papad'], gst: 5 },
 ];
 export const SAMPLE_VOICE_SENTENCES = [
     {
@@ -303,11 +304,51 @@ export function seedDatabase(db = getDb()) {
         insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'supplier', sup2Id, 'supply_received', 5800.0, 0.0, 5800.0, 'Delivered 25 bags Aashirvaad Atta on credit');
         insertUdhaarTx.run(crypto.randomUUID(), stores[0].id, 'supplier', sup3Id, 'supply_received', 1500.0, 0.0, 1500.0, 'Delivered 2 tins Fortune Sunflower oil on credit');
     }
+    // Seed Griha Udyog (Home Papad Makers & Listings)
+    seedGrihaUdyog(db);
+}
+export function seedGrihaUdyog(db = getDb()) {
+    try {
+        const makerCount = db.prepare('SELECT COUNT(*) AS cnt FROM griha_udyog_makers').get().cnt;
+        if (makerCount > 0)
+            return;
+    }
+    catch {
+        return;
+    }
+    const insertMaker = db.prepare(`
+    INSERT OR REPLACE INTO griha_udyog_makers (
+      id, name, contact_person, phone, address, locality, story, years_active, avatar_emoji, rating, total_orders, total_earnings
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+    const insertListing = db.prepare(`
+    INSERT OR REPLACE INTO papad_listings (
+      id, maker_id, title, variety, description, ingredients, pack_weight_g, retail_price, wholesale_price, min_wholesale_qty, stock_qty, badge
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+    // Maker 1: Shanta Ben
+    const m1Id = 'griha-maker-001-shanta-ben-papad';
+    insertMaker.run(m1Id, 'Shanta Ben Griha Udyog (शान्ता बेन)', 'Shanta Ben Patel', '+919811223301', 'House 44, Gali 2, Amar Colony, New Delhi', 'Amar Colony, Lajpat Nagar', 'Low-income mother supporting her family for 14 years. Handcrafts pure Moong Dal & Hing papads using traditional rooftop sun-drying without machines.', 14, '👵', 4.9, 184, 34200.0);
+    insertListing.run('papad-list-001', m1Id, 'Traditional Gujarati Moong Dal Papad', 'moong', 'Thin, crispy handmade sun-dried moong dal papad with authentic Asafoetida (Hing) & crushed black pepper.', 'Moong dal flour, Urad dal flour, Asafoetida, Black Pepper, Salt, Edible Vegetable Oil', 200, 60, 42, 20, 150, '100% Homemade · Traditional Sun-Dried');
+    insertListing.run('papad-list-002', m1Id, 'Spicy Urad Kali Mirch Special Papad', 'urad_kali_mirch', 'Crisp and peppery rolled papads made strictly using hand rolling pin (belan). Perfect for roasting or frying.', 'Urad dal, Coarsely crushed Black Pepper, Cumin, Rock Salt, Hing', 200, 65, 45, 20, 120, 'Hand-Rolled · Zero Preservatives');
+    // Maker 2: Sunita Devi
+    const m2Id = 'griha-maker-002-sunita-devi';
+    insertMaker.run(m2Id, 'Sunita Devi Homemade Papads (सुनीता देवी)', 'Sunita Devi', '+919811223302', 'Quarter 12, Block C, Lajpat Nagar II, New Delhi', 'Lajpat Nagar II', 'Mother of 3 children. Started her cottage venture to finance her children’s schooling. Renowned in the neighbourhood for spicy Rajasthani Bikaneri chana masala and garlic papad.', 8, '🧕', 4.8, 142, 26800.0);
+    insertListing.run('papad-list-003', m2Id, 'Bikaneri Chana Masala Papad', 'chana_masala', 'Authentic Rajasthani recipe with roasted spices and pungent Hing. Crunchy and flavorful.', 'Chana dal flour, Moong dal, Ajwain, Red chilli flakes, Cumin seeds, Sea salt', 250, 70, 48, 20, 100, 'Authentic Bikaneri Recipe');
+    insertListing.run('papad-list-004', m2Id, 'Desi Lahsun (Garlic) Masala Papad', 'garlic_masala', 'Freshly ground desi garlic blended into slow-kneaded dough. Unmatched aroma and zest.', 'Urad flour, Fresh Garlic paste, Red chilli, Hing, Cumin, Salt', 200, 65, 44, 20, 90, 'Fresh Desi Lahsun · Handcrafted');
+    // Maker 3: Radhika Bachat Gat
+    const m3Id = 'griha-maker-003-radhika-shg';
+    insertMaker.run(m3Id, 'Radhika Mahila Bachat Gat (महिला बचत गट)', 'Radhika Sharma & 5 Homemakers', '+919811223303', 'Gali 7, Kotla Mubarakpur, New Delhi', 'Kotla Mubarakpur', 'Self-help collective of 6 neighborhood women working cooperatively for financial independence and dignity. Specializing in traditional steamed and sun-dried Rice Khichiya papads.', 5, '👩‍🍳', 5.0, 96, 19500.0);
+    insertListing.run('papad-list-005', m3Id, 'Rajasthani Chawal Khichiya Papad (खिचिया)', 'rice_khichiya', 'Steam-cooked rice dough spiced with green chillies, cumin and papad khar, sun-dried into large puffy crisps.', 'Rice flour, Green chillies, Cumin, Papad Khar, Sesame seeds, Salt', 300, 75, 52, 15, 110, 'Heritage Khichiya · High Puff');
+    insertListing.run('papad-list-006', m3Id, 'Methi & Jeera Crispy Papad', 'methi', 'Digestive and wholesome papad infused with fresh fenugreek leaves (methi) and whole roasted jeera.', 'Moong & Urad flour, Dried Kasuri Methi, Roasted Cumin, Black Salt', 200, 60, 40, 20, 80, 'Digestive & Crunchy');
 }
 export function seedDatabaseIfEmpty(db = getDb()) {
     const userCount = db.prepare('SELECT COUNT(*) AS cnt FROM users').get().cnt;
     if (userCount === 0) {
         seedDatabase(db);
+    }
+    else {
+        seedGrihaUdyog(db);
     }
 }
 if (process.argv[1] && process.argv[1].endsWith('seed.ts')) {

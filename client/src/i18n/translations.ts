@@ -51,6 +51,9 @@ export const TRANSLATIONS = {
     resendOtp: 'Resend OTP',
     wrongPortalBuyer: 'Wrong portal? Switch to Shopkeeper →',
     wrongPortalShopkeeper: 'Wrong portal? Switch to Buyer →',
+    grihaUdyogTab: 'Griha Udyog (Papad)',
+    grihaUdyogTitle: 'Homemade Papad & Griha Udyog',
+    grihaUdyogSourcing: 'Griha Udyog Sourcing',
   },
   hi: {
     appName: 'General-ly',
@@ -102,5 +105,8 @@ export const TRANSLATIONS = {
     resendOtp: 'OTP दोबारा भेजें',
     wrongPortalBuyer: 'गलत पोर्टल? दुकानदार लॉगिन पर जाएं →',
     wrongPortalShopkeeper: 'गलत पोर्टल? खरीदार लॉगिन पर जाएं →',
+    grihaUdyogTab: 'गृह उद्योग (घर का पापड़)',
+    grihaUdyogTitle: 'महिला गृह उद्योग — घर का बना पापड़',
+    grihaUdyogSourcing: 'गृह उद्योग थोक खरीद',
   },
 } as const;

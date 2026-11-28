@@ -7,6 +7,7 @@ import { OrderQueue } from './OrderQueue';
 import { InventoryManager } from './InventoryManager';
 import { DemandInsights } from './DemandInsights';
 import { UdhaarManager } from './UdhaarManager';
+import { GrihaUdyogSourcing } from './GrihaUdyogSourcing';
 
 interface StoreProfile {
   id: string;
@@ -30,7 +31,7 @@ interface Props {
 
 export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
   const t = TRANSLATIONS[lang];
-  const [tab, setTab] = useState<'orders' | 'inventory' | 'insights' | 'udhaar' | 'profile'>('orders');
+  const [tab, setTab] = useState<'orders' | 'inventory' | 'insights' | 'udhaar' | 'sourcing' | 'profile'>('orders');
   const [stores, setStores] = useState<StoreProfile[]>([]);
   const [activeStoreId, setActiveStoreId] = useState<string>('');
   const [orders, setOrders] = useState<Order[]>([]);
@@ -137,7 +138,7 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
       </div>
 
       {/* Dashboard Navigation */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E]">
+      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E]">
         <button
           type="button"
           onClick={() => setTab('orders')}
@@ -176,6 +177,15 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
         </button>
         <button
           type="button"
+          onClick={() => setTab('sourcing')}
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
+            tab === 'sourcing' ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07] shadow-xs' : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE] hover:bg-[#FAF6F0]/60 dark:hover:bg-[#22160F]/60'
+          }`}
+        >
+          <span>🫓</span> {t.grihaUdyogSourcing}
+        </button>
+        <button
+          type="button"
           onClick={() => setTab('profile')}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-bold cursor-pointer transition-colors ${
             tab === 'profile' ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07] shadow-xs' : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE] hover:bg-[#FAF6F0]/60 dark:hover:bg-[#22160F]/60'
@@ -189,6 +199,16 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
       {tab === 'inventory' && <InventoryManager lang={lang} storeId={activeStore.id} onToast={onToast} />}
       {tab === 'insights' && <DemandInsights storeId={activeStore.id} />}
       {tab === 'udhaar' && <UdhaarManager lang={lang} storeId={activeStore.id} storeName={activeStore.name} onToast={onToast} />}
+      {tab === 'sourcing' && (
+        <GrihaUdyogSourcing
+          lang={lang}
+          storeId={activeStore.id}
+          storeName={activeStore.name}
+          storeAddress={activeStore.address}
+          storePhone={activeStore.phone}
+          onToast={onToast}
+        />
+      )}
       {tab === 'profile' && (
         <form onSubmit={handleSaveProfile} className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-5 space-y-4 shadow-xs">
           <h3 className="text-lg font-extrabold text-[#231710] dark:text-[#FAF4EE]">Store Profile Settings</h3>
