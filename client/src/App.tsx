@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { apiFetch, setAuthToken, type User } from './lib/api';
+import { ThemeProvider } from './lib/theme';
 import type { UiLanguage } from './i18n/translations';
 import { LandingPage } from './pages/LandingPage';
 import { BuyerLoginPage } from './pages/customer/BuyerLoginPage';
@@ -60,8 +61,9 @@ export function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
         {/* Landing Page */}
         <Route
           path="/"
@@ -210,6 +212,7 @@ export function App() {
         </div>
       )}
     </BrowserRouter>
+  </ThemeProvider>
   );
 }
 

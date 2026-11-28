@@ -1,8 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Store, ArrowRight, ShieldAlert, ArrowLeft, Globe, User, Phone, MapPin, Clock, Truck, ShieldCheck, Mail, Camera } from 'lucide-react';
+import {
+  Storefront,
+  ArrowRight,
+  ArrowLeft,
+  Globe,
+  User,
+  Phone,
+  MapPin,
+  Clock,
+  Truck,
+  EnvelopeSimple,
+  WarningCircle,
+  Sun,
+  Moon,
+} from '@phosphor-icons/react';
 import { apiFetch, setAuthToken, type User as ApiUser } from '../../lib/api';
 import { LocationPinPicker } from '../../components/LocationPinPicker';
+import { useTheme } from '../../lib/theme';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
 
 interface Props {
@@ -19,6 +34,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   onToast,
 }) => {
   const t = TRANSLATIONS[lang];
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   // Shop & Owner info
@@ -29,7 +45,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   const [storeAddress, setStoreAddress] = useState('');
   const [lat, setLat] = useState(28.5677);
   const [lng, setLng] = useState(77.2433);
-  const [openingHours, setOpeningHours] = useState('07:00 - 22:30');
+  const [openingHours, setOpeningHours] = useState('07:00 to 22:30');
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
   const [pickupAvailable, setPickupAvailable] = useState(true);
   const [deliveryRadiusKm, setDeliveryRadiusKm] = useState(3.5);
@@ -57,11 +73,14 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ownerName.trim()) {
-      setError({ en: 'Please enter the store owner name', hi: 'कृपया दुकानदार / मालिक का नाम लिखें' });
+      setError({ en: 'Please enter the store owner name', hi: 'कृपया दुकानदार या मालिक का नाम लिखें' });
       return;
     }
     if (!phone || phone.trim().length < 10) {
-      setError({ en: 'Please enter a valid 10-digit mobile number', hi: 'कृपया मान्य 10 अंकों का मोबाइल नंबर दर्ज करें' });
+      setError({
+        en: 'Please enter a valid 10 digit mobile number',
+        hi: 'कृपया मान्य 10 अंकों का मोबाइल नंबर दर्ज करें',
+      });
       return;
     }
     if (!storeName.trim()) {
@@ -106,7 +125,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   const handleVerifyOtpAndSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!otp || otp.trim().length !== 6) {
-      setError({ en: 'Please enter the 6-digit OTP', hi: 'कृपया 6 अंकों का OTP दर्ज करें' });
+      setError({ en: 'Please enter the 6 digit OTP', hi: 'कृपया 6 अंकों का OTP दर्ज करें' });
       return;
     }
 
@@ -150,7 +169,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
       onToast(
         lang === 'hi'
           ? 'किराना स्टोर सफलतापूर्वक पंजीकृत हो गया!'
-          : 'Kirana Store registered successfully!'
+          : 'Kirana store registered successfully'
       );
       navigate('/shopkeeper/dashboard', { replace: true });
     } catch (err: any) {
@@ -165,40 +184,64 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#000000] text-zinc-900 dark:text-zinc-100 flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-500 selection:text-white transition-colors duration-150">
       {/* Top Header */}
-      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 text-slate-300 hover:text-white font-bold text-sm">
-            <ArrowLeft className="w-4 h-4" /> {lang === 'hi' ? 'वापस' : 'Home'}
+      <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-[#000000]/90 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium text-xs tracking-tight transition-colors"
+          >
+            <ArrowLeft weight="bold" className="w-3.5 h-3.5" />
+            <span>{lang === 'hi' ? 'वापस' : 'Home'}</span>
           </Link>
+
           <div className="flex items-center gap-2">
-            <span className="inline-block rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[11px] font-extrabold px-2.5 py-0.5">
-              {lang === 'hi' ? 'दुकानदार पार्टनर' : 'Shopkeeper Partner'}
+            <span className="inline-block rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold px-2.5 py-0.5 border border-indigo-200 dark:border-indigo-800">
+              {lang === 'hi' ? 'दुकानदार पार्टनर' : 'Shopkeeper partner'}
             </span>
+
+            {/* Language Switcher */}
             <button
               type="button"
               onClick={onToggleLang}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#181818] cursor-pointer transition-colors"
+              title="Toggle language"
             >
-              <Globe className="w-3.5 h-3.5 text-indigo-400" /> {lang === 'en' ? 'हिंदी' : 'EN'}
+              <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>{lang === 'en' ? 'हिंदी' : 'EN'}</span>
+            </button>
+
+            {/* Theme Switcher */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#181818] cursor-pointer transition-colors"
+              aria-label="Toggle color theme"
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun weight="bold" className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon weight="bold" className="w-3.5 h-3.5 text-zinc-700" />
+              )}
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-md w-full mx-auto px-4 py-6 space-y-6">
-        <div className="text-center space-y-1">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center shadow-lg shadow-indigo-600/30">
-            <Store className="w-7 h-7" />
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-8 space-y-6">
+        <div className="text-center space-y-2">
+          <div className="w-12 h-12 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 mx-auto flex items-center justify-center border border-zinc-800 dark:border-zinc-200 shadow-sm">
+            <Storefront weight="fill" className="w-6 h-6 text-indigo-400 dark:text-indigo-600" />
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">
-            {lang === 'hi' ? 'किराना पार्टनर रजिस्ट्रेशन' : 'Register Kirana Store'}
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white [text-wrap:balance]">
+            {lang === 'hi' ? 'किराना पार्टनर रजिस्ट्रेशन' : 'Register Kirana store'}
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto [text-wrap:pretty]">
             {lang === 'hi'
-              ? 'आस-पड़ोस के ग्राहकों से डिजिटल ऑर्डर पाने के लिए स्टोर जोड़ें'
+              ? 'आस पड़ोस के ग्राहकों से डिजिटल ऑर्डर पाने के लिए स्टोर जोड़ें'
               : 'Join Voice Kirana network to receive voice orders from nearby residents'}
           </p>
         </div>
@@ -208,14 +251,14 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
           <div
             className={`rounded-2xl p-4 border text-sm font-medium space-y-2 ${
               error.code === 'WRONG_PORTAL'
-                ? 'bg-amber-950/80 border-amber-600/60 text-amber-200'
-                : 'bg-rose-950/80 border-rose-600/60 text-rose-200'
+                ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
             }`}
           >
             <div className="flex items-start gap-2.5">
-              <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-amber-400" />
+              <WarningCircle weight="bold" className="w-5 h-5 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="font-bold">{error.en}</p>
+                <p className="font-semibold">{error.en}</p>
                 {error.hi && <p className="text-xs opacity-90">{error.hi}</p>}
               </div>
             </div>
@@ -223,9 +266,10 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <div className="pt-2">
                 <Link
                   to="/shopkeeper/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs px-3 py-2 transition-colors"
                 >
-                  {lang === 'hi' ? 'लॉगिन करें' : 'Login Instead'} <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{lang === 'hi' ? 'लॉगिन करें' : 'Login instead'}</span>
+                  <ArrowRight weight="bold" className="w-3.5 h-3.5" />
                 </Link>
               </div>
             )}
@@ -233,9 +277,10 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <div className="pt-2">
                 <Link
                   to="/buyer/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2 shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-3 py-2 transition-colors"
                 >
-                  {lang === 'hi' ? 'खरीदार लॉगिन पर जाएं' : 'Switch to Buyer Login'} <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{lang === 'hi' ? 'खरीदार लॉगिन पर जाएं' : 'Switch to buyer login'}</span>
+                  <ArrowRight weight="bold" className="w-3.5 h-3.5" />
                 </Link>
               </div>
             )}
@@ -243,81 +288,81 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
         )}
 
         {/* Signup Card */}
-        <div className="bg-slate-900 rounded-3xl border border-slate-800 shadow-xl p-6 space-y-4">
+        <div className="bg-white dark:bg-[#181818] rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
           {step === 'details' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {lang === 'hi' ? 'मालिक का पूरा नाम *' : 'Owner Name *'}
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {lang === 'hi' ? 'मालिक का पूरा नाम *' : 'Owner full name *'}
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+                  <User weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                   <input
                     type="text"
                     required
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
                     placeholder="e.g. Ramesh Gupta"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-sm font-semibold focus:outline-indigo-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-sm font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {lang === 'hi' ? 'मोबाइल नंबर (WhatsApp/SMS) *' : 'Mobile Phone Number *'}
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {lang === 'hi' ? 'मोबाइल नंबर (WhatsApp और SMS) *' : 'Mobile phone number *'}
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+                  <Phone weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98111 11111"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-sm font-semibold focus:outline-indigo-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-sm font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {lang === 'hi' ? 'किराना दुकान का नाम *' : 'Store / Kirana Name *'}
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {lang === 'hi' ? 'किराना दुकान का नाम *' : 'Kirana store name *'}
                 </label>
                 <div className="relative">
-                  <Store className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+                  <Storefront weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                   <input
                     type="text"
                     required
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                     placeholder="e.g. Gupta Kirana & General Store"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-sm font-semibold focus:outline-indigo-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-sm font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {lang === 'hi' ? 'दुकान का पूरा पता *' : 'Store Physical Address *'}
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {lang === 'hi' ? 'दुकान का पूरा पता *' : 'Store physical address *'}
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                  <MapPin weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                   <textarea
                     required
                     rows={2}
                     value={storeAddress}
                     onChange={(e) => setStoreAddress(e.target.value)}
                     placeholder="Shop 14, Block C Market, Lajpat Nagar II, New Delhi"
-                    className="w-full pl-9 pr-3 py-2 rounded-2xl border border-slate-700 bg-slate-950 text-white text-sm font-semibold focus:outline-indigo-500"
+                    className="w-full pl-10 pr-3.5 py-2 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-sm font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               {/* Location Pin Picker */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300 block">
-                  {lang === 'hi' ? 'स्टोर मैप लोकेशन पिन' : 'Store Location Pin (for radius calculation)'}
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
+                  {lang === 'hi' ? 'स्टोर मैप लोकेशन पिन' : 'Store location pin (for radius calculation)'}
                 </label>
                 <LocationPinPicker
                   lang={lang}
@@ -331,28 +376,28 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {lang === 'hi' ? 'दुकान के समय' : 'Store Hours'}
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                    {lang === 'hi' ? 'दुकान के समय' : 'Store hours'}
                   </label>
                   <div className="relative">
-                    <Clock className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+                    <Clock weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                     <input
                       type="text"
                       value={openingHours}
                       onChange={(e) => setOpeningHours(e.target.value)}
-                      placeholder="07:00 - 22:30"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-xs font-semibold focus:outline-indigo-500"
+                      placeholder="07:00 to 22:30"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-xs font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {lang === 'hi' ? 'डिलीवरी दायरा (KM)' : 'Delivery Radius'}
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                    {lang === 'hi' ? 'डिलीवरी दायरा (KM)' : 'Delivery radius'}
                   </label>
                   <div className="relative">
-                    <Truck className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+                    <Truck weight="bold" className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
                     <input
                       type="number"
                       step="0.5"
@@ -360,7 +405,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                       max="15"
                       value={deliveryRadiusKm}
                       onChange={(e) => setDeliveryRadiusKm(Number(e.target.value))}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-xs font-semibold focus:outline-indigo-500"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 text-xs font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors font-mono"
                     />
                   </div>
                 </div>
@@ -368,49 +413,49 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
 
               {/* Fulfillment Options */}
               <div className="flex flex-wrap gap-4 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={deliveryAvailable}
                     onChange={(e) => setDeliveryAvailable(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600 bg-slate-800 border-slate-700"
+                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-zinc-300 dark:border-zinc-700"
                   />
-                  {lang === 'hi' ? 'होम डिलीवरी उपलब्ध है' : 'Home Delivery Available'}
+                  <span>{lang === 'hi' ? 'होम डिलीवरी उपलब्ध है' : 'Home delivery available'}</span>
                 </label>
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={pickupAvailable}
                     onChange={(e) => setPickupAvailable(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600 bg-slate-800 border-slate-700"
+                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-zinc-300 dark:border-zinc-700"
                   />
-                  {lang === 'hi' ? 'स्टोर पिकअप उपलब्ध है' : 'Store Pickup Available'}
+                  <span>{lang === 'hi' ? 'स्टोर पिकअप उपलब्ध है' : 'Store pickup available'}</span>
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {lang === 'hi' ? 'GST नंबर (वैकल्पिक)' : 'GSTIN (Optional)'}
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                    {lang === 'hi' ? 'GST नंबर (वैकल्पिक)' : 'GSTIN (optional)'}
                   </label>
                   <input
                     type="text"
                     value={gstNumber}
                     onChange={(e) => setGstNumber(e.target.value)}
                     placeholder="07AABCU9603R1Z2"
-                    className="w-full px-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-xs font-semibold focus:outline-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-xs font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {lang === 'hi' ? 'दुकानदार ईमेल' : 'Email (Optional)'}
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                    {lang === 'hi' ? 'दुकानदार ईमेल' : 'Email (optional)'}
                   </label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="store@kirana.in"
-                    className="w-full px-3 py-2.5 rounded-2xl border border-slate-700 bg-slate-950 text-white text-xs font-semibold focus:outline-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1F1F1F] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 text-xs font-medium focus:outline-none focus:border-zinc-900 dark:focus:border-white transition-colors"
                   />
                 </div>
               </div>
@@ -421,9 +466,9 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 bg-slate-800 border-slate-700"
+                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-zinc-300 dark:border-zinc-700"
                 />
-                <label htmlFor="shopSignupRemember" className="text-xs font-semibold text-slate-300 cursor-pointer">
+                <label htmlFor="shopSignupRemember" className="text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   {t.rememberMe}
                 </label>
               </div>
@@ -431,21 +476,30 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-black text-base py-3.5 shadow-md cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-60 text-white dark:text-zinc-900 font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
               >
-                {loading ? 'Sending OTP...' : lang === 'hi' ? 'OTP भेजें और आगे बढ़ें' : 'Send OTP to Verify Partner'} <ArrowRight className="w-4 h-4" />
+                <span>
+                  {loading
+                    ? 'Sending OTP...'
+                    : lang === 'hi'
+                    ? 'OTP भेजें और आगे बढ़ें'
+                    : 'Send OTP to verify partner'}
+                </span>
+                <ArrowRight weight="bold" className="w-4 h-4" />
               </button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtpAndSignup} className="space-y-4">
-              <div className="rounded-2xl bg-indigo-950/80 border border-indigo-700/60 p-3.5 text-xs text-indigo-200 font-medium">
-                {lang === 'hi'
-                  ? `किराना पार्टनर OTP ${phone} पर भेजा गया है।`
-                  : `Partner OTP code was sent to ${phone}.`}
+              <div className="rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 p-3.5 text-xs text-indigo-900 dark:text-indigo-200 font-medium flex items-center justify-between">
+                <span>
+                  {lang === 'hi'
+                    ? `किराना पार्टनर OTP ${phone} पर भेजा गया है`
+                    : `Partner OTP code was sent to ${phone}`}
+                </span>
                 <button
                   type="button"
                   onClick={() => setStep('details')}
-                  className="ml-2 font-bold underline cursor-pointer text-indigo-400"
+                  className="font-semibold underline cursor-pointer hover:opacity-80 transition-opacity"
                 >
                   {lang === 'hi' ? 'बदलें' : 'Change'}
                 </button>
@@ -453,11 +507,11 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-300">
-                    {lang === 'hi' ? '6-अंकों का OTP कोड' : '6-Digit OTP Code'}
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {lang === 'hi' ? '6 अंकों का OTP कोड' : '6 digit OTP code'}
                   </label>
                   {devOtpHint && (
-                    <span className="text-[11px] font-bold text-indigo-300 bg-indigo-950 px-2 py-0.5 rounded-lg border border-indigo-700/60">
+                    <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 bg-indigo-100/80 dark:bg-indigo-950/60 px-2 py-0.5 rounded-lg border border-indigo-300 dark:border-indigo-800">
                       Demo OTP: {devOtpHint}
                     </span>
                   )}
@@ -468,19 +522,19 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="123456"
-                  className="w-full text-center tracking-widest text-lg font-black py-3 rounded-2xl border border-indigo-500 bg-slate-950 text-white focus:outline-indigo-500"
+                  className="w-full text-center tracking-widest text-lg font-bold py-3 rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/30 dark:bg-indigo-950/20 text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono"
                 />
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">
+                <span className="text-zinc-500 dark:text-zinc-400">
                   {countdown > 0 ? `Resend in ${countdown}s` : 'Did not receive code?'}
                 </span>
                 <button
                   type="button"
                   disabled={countdown > 0 || loading}
                   onClick={(e) => handleSendOtp(e)}
-                  className="font-bold text-indigo-400 hover:text-indigo-300 disabled:opacity-50 cursor-pointer"
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {t.resendOtp}
                 </button>
@@ -489,9 +543,16 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-black text-base py-3.5 shadow-md cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-60 text-white dark:text-zinc-900 font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
               >
-                {loading ? 'Verifying...' : lang === 'hi' ? 'पंजीकरण पूरा करें' : 'Complete Partner Registration'} <ArrowRight className="w-4 h-4" />
+                <span>
+                  {loading
+                    ? 'Verifying...'
+                    : lang === 'hi'
+                    ? 'पंजीकरण पूरा करें'
+                    : 'Complete partner registration'}
+                </span>
+                <ArrowRight weight="bold" className="w-4 h-4" />
               </button>
             </form>
           )}
@@ -499,24 +560,32 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
 
         {/* Footer Navigation */}
         <div className="text-center space-y-3 pt-2">
-          <p className="text-sm text-slate-400">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             {lang === 'hi' ? 'पहले से पार्टनर खाता है? ' : 'Already registered your store? '}
-            <Link to="/shopkeeper/login" className="font-extrabold text-indigo-400 hover:text-indigo-300 hover:underline">
-              {lang === 'hi' ? 'दुकानदार लॉगिन' : 'Shopkeeper Login'}
+            <Link
+              to="/shopkeeper/login"
+              className="font-semibold text-zinc-900 dark:text-white hover:underline transition-colors"
+            >
+              {lang === 'hi' ? 'दुकानदार लॉगिन' : 'Shopkeeper login'}
             </Link>
           </p>
-          <div className="pt-1">
+          <div>
             <Link
               to="/buyer/signup"
-              className="text-xs font-bold text-teal-400 hover:text-teal-300 inline-flex items-center gap-1"
+              className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white inline-flex items-center gap-1 transition-colors"
             >
-              {lang === 'hi' ? 'ग्राहक हैं? खरीदार साइन अप करें →' : 'Are you a customer? Register as Buyer →'}
+              <span>
+                {lang === 'hi'
+                  ? 'ग्राहक हैं? खरीदार साइन अप करें'
+                  : 'Are you a customer? Register as buyer'}
+              </span>
+              <ArrowRight weight="bold" className="w-3 h-3" />
             </Link>
           </div>
         </div>
       </main>
 
-      <footer className="text-center py-4 text-[11px] text-slate-500">
+      <footer className="text-center py-6 text-xs text-zinc-400 dark:text-zinc-600 border-t border-zinc-200 dark:border-zinc-850">
         Voice Kirana Partner Network · डिजिटल किराना क्रांति
       </footer>
     </div>
