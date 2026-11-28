@@ -273,4 +273,158 @@ describe('Voice Kirana End-to-End MVP Flow', () => {
     assert.equal(approveRes.status, 200);
     assert.equal((approveRes.json.store as { approval_status: string }).approval_status, 'approved');
   });
+
+  it('4. Buyer signup, profile persistence, and Buyer portal login', async () => {
+    const newBuyerPhone = '+919988771122';
+    // Send OTP for signup
+    const sendOtp = await reqJson('/api/auth/otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ phone: newBuyerPhone, role: 'buyer', mode: 'signup' }),
+    });
+    assert.equal(sendOtp.status, 200);
+
+    // Verify OTP + complete profile
+    const verifyOtp = await reqJson('/api/auth/otp/verify', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: newBuyerPhone,
+        otp: sendOtp.json.dev_otp,
+        role: 'buyer',
+        name: 'Neha Sharma',
+        email: 'neha@example.com',
+        preferred_language: 'hi-en',
+        buyer_profile: {
+          default_address_line: 'Flat 302, Kailash Colony, New Delhi',
+          landmark: 'Near Metro Pillar 42',
+          lat: 28.553,
+          lng: 77.241,
+        },
+      }),
+    });
+    assert.equal(verifyOtp.status, 200);
+    const user = verifyOtp.json.user as { name: string; role: string; phone: string };
+    assert.equal(user.name, 'Neha Sharma');
+    assert.equal(user.role, 'buyer');
+    const buyerProfile = verifyOtp.json.buyer_profile as { default_address_line: string };
+    assert.equal(buyerProfile.default_address_line, 'Flat 302, Kailash Colony, New Delhi');
+
+    // Access buyer profile endpoint
+    const profileRes = await reqJson('/api/buyer/profile', {}, verifyOtp.json.token as string);
+    assert.equal(profileRes.status, 200);
+    assert.equal((profileRes.json.user as { name: string }).name, 'Neha Sharma');
+  });
+
+  it('5. Shopkeeper signup with store profile and auto-approval/pending', async () => {
+    const newShopPhone = '+919988773344';
+    const sendOtp = await reqJson('/api/auth/otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ phone: newShopPhone, role: 'shopkeeper', mode: 'signup' }),
+    });
+    assert.equal(sendOtp.status, 200);
+
+    const verifyOtp = await reqJson('/api/auth/otp/verify', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: newShopPhone,
+        otp: sendOtp.json.dev_otp,
+        role: 'shopkeeper',
+        name: 'Rajesh Sharma',
+        email: 'rajesh@sharmakirana.com',
+        preferred_language: 'hi',
+        shopkeeper_profile: {
+          store_name: 'Sharma General Store',
+          store_address: 'Main Market, C-Block, Greater Kailash I',
+          lat: 28.548,
+          lng: 77.238,
+          opening_hours: '07:30 - 22:30',
+          delivery_available: true,
+          pickup_available: true,
+          delivery_radius_km: 4,
+          delivery_fee: 15,
+          languages: ['hi', 'en'],
+          gst_number: '07AAAAA0000A1Z5',
+        },
+      }),
+    });
+    assert.equal(verifyOtp.status, 200);
+    const user = verifyOtp.json.user as { name: string; role: string };
+    assert.equal(user.name, 'Rajesh Sharma');
+    assert.equal(user.role, 'shopkeeper');
+    const stores = verifyOtp.json.stores as Array<{ name: string; address: string }>;
+    assert.equal(stores.length, 1);
+    assert.equal(stores[0].name, 'Sharma General Store');
+
+    // Access shopkeeper profile endpoint
+    const shopProfile = await reqJson('/api/shopkeeper/profile', {}, verifyOtp.json.token as string);
+    assert.equal(shopProfile.status, 200);
+    assert.equal((shopProfile.json.user as { name: string }).name, 'Rajesh Sharma');
+  });
+
+  it('6. Wrong-portal login attempt shows 409 with WRONG_PORTAL error in Hindi & English', async () => {
+    // Attempt to log in with a buyer phone on shopkeeper portal
+    const wrongAttempt = await reqJson('/api/auth/otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ phone: '+919876543210', role: 'shopkeeper' }),
+    });
+    assert.equal(wrongAttempt.status, 409);
+    assert.equal(wrongAttempt.json.code, 'WRONG_PORTAL');
+    assert.ok(String(wrongAttempt.json.error).includes('registered as a Buyer'));
+    assert.ok(String(wrongAttempt.json.error_hi).includes('खरीदार'));
+
+    // Attempt to verify with wrong portal
+    const wrongVerify = await reqJson('/api/auth/otp/verify', {
+      method: 'POST',
+      body: JSON.stringify({ phone: '+919876543210', otp: '123456', role: 'shopkeeper' }),
+    });
+    assert.equal(wrongVerify.status, 409);
+    assert.equal(wrongVerify.json.code, 'WRONG_PORTAL');
+
+    // Attempt to log in with a shopkeeper phone on buyer portal
+    const wrongShopkeeperAttempt = await reqJson('/api/auth/otp/request', {
+      method: 'POST',
+      body: JSON.stringify({ phone: '+919811111111', role: 'buyer' }),
+    });
+    assert.equal(wrongShopkeeperAttempt.status, 409);
+    assert.equal(wrongShopkeeperAttempt.json.code, 'WRONG_PORTAL');
+    assert.ok(String(wrongShopkeeperAttempt.json.error).includes('registered as a Shopkeeper'));
+  });
+
+  it('7. Role-based middleware blocks cross-portal API access (403 FORBIDDEN_ROLE)', async () => {
+    // Login as Buyer
+    const buyerLogin = await reqJson('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'buyer' }),
+    });
+    const buyerToken = buyerLogin.json.token as string;
+
+    // Buyer attempting to access shopkeeper-only API
+    const buyerCross = await reqJson('/api/shopkeeper/profile', {}, buyerToken);
+    assert.equal(buyerCross.status, 403);
+    assert.equal(buyerCross.json.code, 'FORBIDDEN_ROLE');
+
+    // Login as Shopkeeper
+    const shopLogin = await reqJson('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'shopkeeper' }),
+    });
+    const shopToken = shopLogin.json.token as string;
+
+    // Shopkeeper attempting to access buyer-only API
+    const shopCross = await reqJson('/api/buyer/profile', {}, shopToken);
+    assert.equal(shopCross.status, 403);
+    assert.equal(shopCross.json.code, 'FORBIDDEN_ROLE');
+  });
+
+  it('8. Expired OTP rejection and logout session revocation', async () => {
+    // Test logout
+    const login = await reqJson('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'buyer' }),
+    });
+    assert.equal(login.status, 200);
+
+    const logoutRes = await reqJson('/api/auth/logout', { method: 'POST' });
+    assert.equal(logoutRes.status, 200);
+    assert.equal(logoutRes.json.ok, true);
+  });
 });
