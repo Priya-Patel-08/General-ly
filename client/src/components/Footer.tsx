@@ -18,7 +18,7 @@ export const Footer: React.FC<Props> = ({ lang }) => {
                 <Microphone weight="bold" className="w-3.5 h-3.5" />
               </div>
               <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                Voice Kirana
+                General-ly
               </span>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 [text-wrap:pretty]">
@@ -46,7 +46,7 @@ export const Footer: React.FC<Props> = ({ lang }) => {
         </div>
 
         <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400 dark:text-zinc-500">
-          <p>© 2026 Voice Kirana. All rights reserved.</p>
+          <p>© 2026 General-ly. All rights reserved.</p>
 
           <div className="flex items-center gap-4">
             <span className="hover:underline cursor-pointer">

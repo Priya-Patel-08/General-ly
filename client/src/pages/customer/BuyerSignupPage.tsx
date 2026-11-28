@@ -504,7 +504,7 @@ export const BuyerSignupPage: React.FC<Props> = ({
       </main>
 
       <footer className="text-center py-6 text-xs text-zinc-400 dark:text-zinc-600 border-t border-zinc-200 dark:border-zinc-850">
-        Voice Kirana · बोलो और मंगाओ
+        General-ly · बोलो और मंगाओ
       </footer>
     </div>
   );

@@ -57,7 +57,7 @@ export const Navbar: React.FC<Props> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
-                Voice Kirana
+                General-ly
               </span>
               <span className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-none mt-1">
                 {lang === 'hi' ? 'बोलो और मंगाओ' : 'Bolo Aur Mangao'}

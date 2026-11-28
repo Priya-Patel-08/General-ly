@@ -74,7 +74,7 @@ export function generateInvoicePdf(invoice) {
     drawText('Grand Total:', 360, y, 12, true);
     drawText(`Rs ${invoice.finalTotal.toFixed(2)}`, 470, y, 12, true);
     y -= 35;
-    drawText('Thank you for supporting your neighbourhood Kirana store via Voice Kirana!', 40, Math.max(40, y), 9, false);
+    drawText('Thank you for supporting your neighbourhood Kirana store via General-ly!', 40, Math.max(40, y), 9, false);
     const streamContent = lines.join('\n');
     const objects = [
         '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',

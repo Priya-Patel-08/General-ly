@@ -297,7 +297,7 @@ export const LandingPage: React.FC<Props> = ({
 
               <div className="rounded-2xl border border-emerald-200 dark:border-emerald-950 bg-emerald-50/40 dark:bg-emerald-950/20 p-5 space-y-2">
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                  Voice Kirana
+                  General-ly
                 </span>
                 <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed [text-wrap:pretty]">
                   Speak in Hindi, Hinglish, or English. Instant matching with your trusted local Kirana, confirmed bill, and 15 minute delivery.
@@ -389,7 +389,7 @@ export const LandingPage: React.FC<Props> = ({
                 {lang === 'hi' ? 'अपनी आवाज़ में बोलें' : 'Speak your grocery list'}
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed [text-wrap:pretty]">
-                Tap the microphone and list your ration naturally. Voice Kirana converts spoken words into an organized, editable basket.
+                Tap the microphone and list your ration naturally. General-ly converts spoken words into an organized, editable basket.
               </p>
             </div>
 
@@ -432,7 +432,7 @@ export const LandingPage: React.FC<Props> = ({
                 ★★★★★
               </div>
               <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed italic [text-wrap:pretty]">
-                &ldquo;My mother does not like typing on smartphone keyboards. With Voice Kirana, she simply speaks in Hindi and Gupta Ji packs her exact order in 15 minutes.&rdquo;
+                &ldquo;My mother does not like typing on smartphone keyboards. With General-ly, she simply speaks in Hindi and Gupta Ji packs her exact order in 15 minutes.&rdquo;
               </p>
               <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
                 <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Priya Verma</p>

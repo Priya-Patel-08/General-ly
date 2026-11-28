@@ -13,8 +13,8 @@ export interface SmsDispatchResult {
 export async function sendSmsOtp(phone: string, otp: string, language = 'en'): Promise<SmsDispatchResult> {
   const message =
     language === 'hi'
-      ? `Voice Kirana लॉगिन OTP: ${otp} (10 मिनट के लिए मान्य)।`
-      : `Your Voice Kirana OTP is ${otp}. Valid for 10 minutes.`;
+      ? `General-ly लॉगिन OTP: ${otp} (10 मिनट के लिए मान्य)।`
+      : `Your General-ly OTP is ${otp}. Valid for 10 minutes.`;
 
   if (config.smsProvider === 'twilio' && process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
     // Production hook for Twilio Programmable Messaging

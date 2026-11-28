@@ -2,7 +2,7 @@ export type UiLanguage = 'en' | 'hi';
 
 export const TRANSLATIONS = {
   en: {
-    appName: 'Voice Kirana',
+    appName: 'General-ly',
     tagline: 'Speak your grocery list. Order from your neighbourhood Kirana.',
     customerRole: 'Buyer',
     shopkeeperRole: 'Shopkeeper',
@@ -51,7 +51,7 @@ export const TRANSLATIONS = {
     wrongPortalShopkeeper: 'Wrong portal? Switch to Buyer →',
   },
   hi: {
-    appName: 'वॉइस किराना',
+    appName: 'General-ly',
     tagline: 'बोलकर राशन लिखवाएं। अपने पास की किराना दुकान से मंगाएं।',
     customerRole: 'खरीदार',
     shopkeeperRole: 'दुकानदार',

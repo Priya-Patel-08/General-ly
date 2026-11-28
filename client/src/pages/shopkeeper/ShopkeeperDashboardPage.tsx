@@ -50,7 +50,7 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
-                  Voice Kirana Partner
+                  General-ly Partner
                 </h1>
                 <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold px-2 py-0.5 border border-indigo-200 dark:border-indigo-800">
                   {lang === 'hi' ? 'दुकानदार पोर्टल' : 'Shopkeeper portal'}

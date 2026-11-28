@@ -27,7 +27,7 @@ async function reqJson(path: string, options: RequestInit = {}, token?: string) 
   return { status: resp.status, json, text, headers: resp.headers };
 }
 
-describe('Voice Kirana End-to-End MVP Flow', () => {
+describe('General-ly End-to-End MVP Flow', () => {
   before(async () => {
     const memDb = new DatabaseSync(':memory:');
     memDb.exec('PRAGMA foreign_keys = ON;');

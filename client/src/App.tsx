@@ -185,7 +185,7 @@ export function App() {
               <div className="min-h-screen bg-stone-100 p-4">
                 <div className="max-w-5xl mx-auto space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-black text-stone-900">Voice Kirana · Admin Panel</h2>
+                    <h2 className="text-xl font-black text-stone-900">General-ly · Admin Panel</h2>
                     <button
                       type="button"
                       onClick={handleLogout}

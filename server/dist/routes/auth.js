@@ -41,7 +41,10 @@ function wrongPortalError(existingRole, requestedRole) {
 }
 const SendOtpSchema = z.object({
     phone: z.string().min(10).max(16),
-    role: z.enum(['buyer', 'shopkeeper', 'admin']).default('buyer'),
+    role: z
+        .enum(['buyer', 'customer', 'shopkeeper', 'admin'])
+        .default('buyer')
+        .transform((r) => (r === 'customer' ? 'buyer' : r)),
     mode: z.enum(['login', 'signup', 'auto']).default('auto'),
     preferred_language: z.string().default('hi-en'),
 });
@@ -99,7 +102,10 @@ router.post('/otp/request', rateLimit({ windowMs: 60_000, maxRequests: 10, keyPr
 const VerifyOtpSchema = z.object({
     phone: z.string().min(10).max(16),
     otp: z.string().length(6),
-    role: z.enum(['buyer', 'shopkeeper', 'admin']).default('buyer'),
+    role: z
+        .enum(['buyer', 'customer', 'shopkeeper', 'admin'])
+        .default('buyer')
+        .transform((r) => (r === 'customer' ? 'buyer' : r)),
     remember_me: z.boolean().default(true),
     // Optional signup metadata (persisted when creating or completing profile)
     name: z.string().min(1).max(120).optional(),

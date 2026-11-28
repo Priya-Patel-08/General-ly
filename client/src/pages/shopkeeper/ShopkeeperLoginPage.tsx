@@ -488,7 +488,7 @@ export const ShopkeeperLoginPage: React.FC<Props> = ({
       </main>
 
       <footer className="text-center py-4 text-[11px] text-zinc-400">
-        Voice Kirana Partner Network · डिजिटल किराना क्रांति
+        General-ly Partner Network · डिजिटल किराना क्रांति
       </footer>
     </div>
   );

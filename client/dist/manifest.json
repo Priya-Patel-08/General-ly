@@ -1,6 +1,6 @@
 {
-  "name": "Voice Kirana",
-  "short_name": "VoiceKirana",
+  "name": "General-ly",
+  "short_name": "General-ly",
   "description": "Voice-based smart grocery ordering connecting customers with nearby Kirana stores",
   "start_url": "/",
   "display": "standalone",

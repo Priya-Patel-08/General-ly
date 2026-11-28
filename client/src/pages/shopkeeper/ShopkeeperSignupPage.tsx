@@ -242,7 +242,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
           <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto [text-wrap:pretty]">
             {lang === 'hi'
               ? 'आस पड़ोस के ग्राहकों से डिजिटल ऑर्डर पाने के लिए स्टोर जोड़ें'
-              : 'Join Voice Kirana network to receive voice orders from nearby residents'}
+              : 'Join General-ly network to receive voice orders from nearby residents'}
           </p>
         </div>
 
@@ -586,7 +586,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
       </main>
 
       <footer className="text-center py-6 text-xs text-zinc-400 dark:text-zinc-600 border-t border-zinc-200 dark:border-zinc-850">
-        Voice Kirana Partner Network · डिजिटल किराना क्रांति
+        General-ly Partner Network · डिजिटल किराना क्रांति
       </footer>
     </div>
   );

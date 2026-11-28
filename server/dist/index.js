@@ -10,5 +10,5 @@ const app = createApp();
 const server = http.createServer(app);
 initRealtimeServer(server);
 server.listen(config.port, () => {
-    console.log(`Voice Kirana API + WebSocket server running at http://localhost:${config.port}`);
+    console.log(`General-ly API + WebSocket server running at http://localhost:${config.port}`);
 });
