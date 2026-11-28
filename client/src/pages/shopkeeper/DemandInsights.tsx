@@ -28,25 +28,25 @@ export const DemandInsights: React.FC<{ storeId: string }> = ({ storeId }) => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 shadow-xs">
           <p className="text-xs font-semibold text-[#765C4B] dark:text-[#B8A495] flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Today&apos;s Orders
+            <Calendar className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" /> Today&apos;s Orders
           </p>
           <p className="text-2xl font-black text-[#231710] dark:text-[#FAF4EE] mt-1">{data.daily_summary.orders_today}</p>
         </div>
         <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 shadow-xs">
           <p className="text-xs font-semibold text-[#765C4B] dark:text-[#B8A495] flex items-center gap-1">
-            <IndianRupee className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Today&apos;s Revenue
+            <IndianRupee className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" /> Today&apos;s Revenue
           </p>
           <p className="text-2xl font-black text-[#7A4C2E] dark:text-[#C68A5E] mt-1">₹{Math.round(data.daily_summary.revenue_today)}</p>
         </div>
         <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 shadow-xs">
           <p className="text-xs font-semibold text-[#765C4B] dark:text-[#B8A495] flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> 7-Day Orders
+            <TrendingUp className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" /> 7-Day Orders
           </p>
           <p className="text-2xl font-black text-[#231710] dark:text-[#FAF4EE] mt-1">{data.weekly_summary.orders_week}</p>
         </div>
         <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 shadow-xs">
           <p className="text-xs font-semibold text-[#765C4B] dark:text-[#B8A495] flex items-center gap-1">
-            <IndianRupee className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> 7-Day Revenue
+            <IndianRupee className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" /> 7-Day Revenue
           </p>
           <p className="text-2xl font-black text-[#7A4C2E] dark:text-[#C68A5E] mt-1">₹{Math.round(data.weekly_summary.revenue_week)}</p>
         </div>
@@ -55,7 +55,7 @@ export const DemandInsights: React.FC<{ storeId: string }> = ({ storeId }) => {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-5 space-y-3 shadow-xs">
           <h3 className="font-extrabold text-[#231710] dark:text-[#FAF4EE] flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Top-Selling Items
+            <TrendingUp className="w-4 h-4 text-[#7A4C2E] dark:text-[#C68A5E]" /> Top-Selling Items
           </h3>
           {data.top_selling.length === 0 ? (
             <p className="text-sm text-[#765C4B] dark:text-[#B8A495]">No completed sales yet.</p>

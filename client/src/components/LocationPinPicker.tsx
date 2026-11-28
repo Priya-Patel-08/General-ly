@@ -54,7 +54,7 @@ export const LocationPinPicker: React.FC<Props> = ({
 
   const btnCls =
     accent === 'shopkeeper'
-      ? 'border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60'
+      ? 'border-[#DFCEBF] dark:border-[#523524] bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] hover:bg-[#E8D6C6] dark:hover:bg-[#472D1E]'
       : 'border-[#DFCEBF] dark:border-[#523524] bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] hover:bg-[#E8D6C6] dark:hover:bg-[#472D1E]';
 
   return (

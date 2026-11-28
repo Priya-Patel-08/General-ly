@@ -3,7 +3,7 @@ import React from 'react';
 const STATUS_STYLES: Record<string, string> = {
   new: 'bg-amber-100 text-amber-800 border-amber-200',
   accepted: 'bg-sky-100 text-sky-800 border-sky-200',
-  packed: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+  packed: 'bg-[#F1E3D7] text-[#663B1E] border-[#DFCEBF]',
   out_for_delivery: 'bg-purple-100 text-purple-800 border-purple-200',
   ready_for_pickup: 'bg-teal-100 text-teal-800 border-teal-200',
   completed: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -12,7 +12,7 @@ const STATUS_STYLES: Record<string, string> = {
   available: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   partial: 'bg-amber-100 text-amber-800 border-amber-200',
   unavailable: 'bg-rose-100 text-rose-800 border-rose-200',
-  substituted: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+  substituted: 'bg-[#F1E3D7] text-[#663B1E] border-[#DFCEBF]',
   approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   pending: 'bg-amber-100 text-amber-800 border-amber-200',
   suspended: 'bg-rose-100 text-rose-800 border-rose-200',

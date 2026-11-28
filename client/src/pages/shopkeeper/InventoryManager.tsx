@@ -147,7 +147,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search SKU, brand or Hindi alias (e.g. aata, tel, cheeni)..."
-            className="w-full rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+            className="w-full rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] pl-9 pr-3 py-2 text-sm focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:outline-none"
           />
         </div>
 
@@ -159,7 +159,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
           >
             <Download className="w-4 h-4" /> Sample CSV
           </button>
-          <label className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white cursor-pointer shadow-xs">
+          <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-3.5 py-2 text-xs font-bold text-white dark:text-[#140C07] cursor-pointer shadow-xs transition-colors">
             <Upload className="w-4 h-4" /> {t.bulkUpload}
             <input type="file" accept=".csv,.xlsx,.xls" onChange={handleBulkUpload} className="hidden" />
           </label>
@@ -204,7 +204,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3 py-2 text-sm font-bold text-white cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-3 py-2 text-sm font-bold text-white dark:text-[#140C07] cursor-pointer shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" /> Add
           </button>

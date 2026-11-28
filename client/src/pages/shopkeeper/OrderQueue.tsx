@@ -146,7 +146,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                     {order.fulfillment_type === 'pickup' ? 'Store Pickup' : `Delivery: ${order.delivery_address || 'N/A'}`}
                   </p>
                   {order.customer_note && (
-                    <p className="text-xs text-indigo-700 dark:text-indigo-400 mt-1">Customer note: &ldquo;{order.customer_note}&rdquo;</p>
+                    <p className="text-xs text-[#7A4C2E] dark:text-[#C68A5E] mt-1">Customer note: &ldquo;{order.customer_note}&rdquo;</p>
                   )}
                 </div>
 
@@ -256,7 +256,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                       type="button"
                       disabled={busyId === order.id}
                       onClick={() => handleReview(order, 'accept')}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-sm font-bold text-white cursor-pointer disabled:opacity-50"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-4 py-3 text-sm font-bold text-white dark:text-[#140C07] cursor-pointer disabled:opacity-50 transition-colors shadow-xs"
                     >
                       <Check className="w-4 h-4" /> {t.acceptConfirmBill}
                     </button>
@@ -277,7 +277,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                       type="button"
                       disabled={busyId === order.id}
                       onClick={() => handleTransition(order, 'packed')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-4 py-2.5 text-sm font-bold text-white dark:text-[#140C07] cursor-pointer transition-colors shadow-xs"
                     >
                       <Package className="w-4 h-4" /> Mark Packed
                     </button>
@@ -293,7 +293,7 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
                             order.fulfillment_type === 'pickup' ? 'ready_for_pickup' : 'out_for_delivery'
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 px-4 py-2.5 text-sm font-bold text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#8C5E43] hover:bg-[#724B35] dark:bg-[#B87B4F] dark:hover:bg-[#A3673D] px-4 py-2.5 text-sm font-bold text-white dark:text-[#140C07] cursor-pointer transition-colors shadow-xs"
                       >
                         {order.fulfillment_type === 'pickup' ? (
                           <>

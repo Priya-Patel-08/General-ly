@@ -184,7 +184,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5ECE5] dark:bg-[#140C07] text-[#231710] dark:text-[#FAF4EE] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-indigo-600 selection:text-white transition-colors duration-150">
+    <div className="min-h-screen bg-[#F5ECE5] dark:bg-[#140C07] text-[#231710] dark:text-[#FAF4EE] flex flex-col justify-between font-['Geist',sans-serif] selection:bg-[#7A4C2E] dark:selection:bg-[#C68A5E] selection:text-white dark:selection:text-[#140C07] transition-colors duration-150">
       {/* Top Header */}
       <header className="border-b border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0]/85 dark:bg-[#22160F]/85 backdrop-blur sticky top-0 z-20">
         <div className="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -197,7 +197,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="inline-block rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold px-2.5 py-0.5 border border-indigo-200 dark:border-indigo-800">
+            <span className="inline-block rounded-full bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] text-[11px] font-semibold px-2.5 py-0.5 border border-[#DFCEBF] dark:border-[#523321]">
               {lang === 'hi' ? 'दुकानदार पार्टनर' : 'Shopkeeper partner'}
             </span>
 
@@ -208,7 +208,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] px-2.5 py-1 text-xs font-medium text-[#231710] dark:text-[#FAF4EE] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
               title="Toggle language"
             >
-              <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Globe weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
               <span>{lang === 'en' ? 'हिंदी' : 'EN'}</span>
             </button>
 
@@ -233,8 +233,8 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
       {/* Main Container */}
       <main className="flex-1 max-w-xl w-full mx-auto px-4 py-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center shadow-md">
-            <Storefront weight="fill" className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-2xl bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] mx-auto flex items-center justify-center shadow-md">
+            <Storefront weight="fill" className="w-6 h-6 text-white dark:text-[#140C07]" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#231710] dark:text-[#FAF4EE] [text-wrap:balance]">
             {lang === 'hi' ? 'किराना पार्टनर रजिस्ट्रेशन' : 'Register Kirana store'}
@@ -266,7 +266,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <div className="pt-2">
                 <Link
                   to="/shopkeeper/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs px-3 py-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] text-white dark:text-[#140C07] font-medium text-xs px-3 py-2 transition-colors"
                 >
                   <span>{lang === 'hi' ? 'लॉगिन करें' : 'Login instead'}</span>
                   <ArrowRight weight="bold" className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
                     placeholder="e.g. Ramesh Gupta"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:ring-1 focus:ring-[#7A4C2E] dark:focus:ring-[#C68A5E] transition-colors"
                   />
                 </div>
               </div>
@@ -320,7 +320,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98111 11111"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:ring-1 focus:ring-[#7A4C2E] dark:focus:ring-[#C68A5E] transition-colors"
                   />
                 </div>
               </div>
@@ -337,7 +337,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                     placeholder="e.g. Gupta Kirana & General Store"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:ring-1 focus:ring-[#7A4C2E] dark:focus:ring-[#C68A5E] transition-colors"
                   />
                 </div>
               </div>
@@ -354,7 +354,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={storeAddress}
                     onChange={(e) => setStoreAddress(e.target.value)}
                     placeholder="Shop 14, Block C Market, Lajpat Nagar II, New Delhi"
-                    className="w-full pl-10 pr-3.5 py-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-sm font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] focus:ring-1 focus:ring-[#7A4C2E] dark:focus:ring-[#C68A5E] transition-colors"
                   />
                 </div>
               </div>
@@ -388,7 +388,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                       value={openingHours}
                       onChange={(e) => setOpeningHours(e.target.value)}
                       placeholder="07:00 to 22:30"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-indigo-600 transition-colors"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] transition-colors"
                     />
                   </div>
                 </div>
@@ -405,7 +405,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                       max="15"
                       value={deliveryRadiusKm}
                       onChange={(e) => setDeliveryRadiusKm(Number(e.target.value))}
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] text-xs font-medium focus:outline-none focus:border-indigo-600 transition-colors font-mono"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] text-xs font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] transition-colors font-mono"
                     />
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     type="checkbox"
                     checked={deliveryAvailable}
                     onChange={(e) => setDeliveryAvailable(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 border-[#EADBCE] dark:border-[#3A3026]"
+                    className="w-4 h-4 rounded text-[#7A4C2E] focus:ring-[#7A4C2E] accent-[#7A4C2E] dark:accent-[#C68A5E] border-[#EADBCE] dark:border-[#3A3026]"
                   />
                   <span>{lang === 'hi' ? 'होम डिलीवरी उपलब्ध है' : 'Home delivery available'}</span>
                 </label>
@@ -427,7 +427,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     type="checkbox"
                     checked={pickupAvailable}
                     onChange={(e) => setPickupAvailable(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 border-[#EADBCE] dark:border-[#3A3026]"
+                    className="w-4 h-4 rounded text-[#7A4C2E] focus:ring-[#7A4C2E] accent-[#7A4C2E] dark:accent-[#C68A5E] border-[#EADBCE] dark:border-[#3A3026]"
                   />
                   <span>{lang === 'hi' ? 'स्टोर पिकअप उपलब्ध है' : 'Store pickup available'}</span>
                 </label>
@@ -443,7 +443,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={gstNumber}
                     onChange={(e) => setGstNumber(e.target.value)}
                     placeholder="07AABCU9603R1Z2"
-                    className="w-full px-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-indigo-600 transition-colors font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] transition-colors font-mono"
                   />
                 </div>
                 <div>
@@ -455,7 +455,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="store@kirana.in"
-                    className="w-full px-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-indigo-600 transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-2xl border border-[#EADBCE] dark:border-[#3A3026] bg-[#FAF4EE] dark:bg-[#16120F] text-[#1C1510] dark:text-[#FFF7F0] placeholder:text-[#A8988B] text-xs font-medium focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] transition-colors"
                   />
                 </div>
               </div>
@@ -466,7 +466,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 accent-indigo-600 border-[#EADBCE] dark:border-[#3A3026]"
+                  className="w-4 h-4 rounded text-[#7A4C2E] focus:ring-[#7A4C2E] accent-[#7A4C2E] dark:accent-[#C68A5E] border-[#EADBCE] dark:border-[#3A3026]"
                 />
                 <label htmlFor="shopSignupRemember" className="text-xs font-medium text-[#7C6859] dark:text-[#A8988B] cursor-pointer">
                   {t.rememberMe}
@@ -476,7 +476,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] disabled:opacity-60 text-white dark:text-[#140C07] font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
               >
                 <span>
                   {loading
@@ -490,7 +490,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
             </form>
           ) : (
             <form onSubmit={handleVerifyOtpAndSignup} className="space-y-4">
-              <div className="rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 p-3.5 text-xs text-indigo-900 dark:text-indigo-200 font-medium flex items-center justify-between">
+              <div className="rounded-2xl bg-[#F1E3D7] dark:bg-[#382317] border border-[#DFCEBF] dark:border-[#523321] p-3.5 text-xs text-[#663B1E] dark:text-[#E6B58F] font-medium flex items-center justify-between">
                 <span>
                   {lang === 'hi'
                     ? `किराना पार्टनर OTP ${phone} पर भेजा गया है`
@@ -511,7 +511,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                     {lang === 'hi' ? '6 अंकों का OTP कोड' : '6 digit OTP code'}
                   </label>
                   {devOtpHint && (
-                    <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 bg-indigo-100/80 dark:bg-indigo-950/60 px-2 py-0.5 rounded-lg border border-indigo-300 dark:border-indigo-800">
+                    <span className="text-[11px] font-semibold text-[#663B1E] dark:text-[#E6B58F] bg-[#F1E3D7] dark:bg-[#382317] px-2 py-0.5 rounded-lg border border-[#DFCEBF] dark:border-[#523321]">
                       Demo OTP: {devOtpHint}
                     </span>
                   )}
@@ -522,7 +522,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="123456"
-                  className="w-full text-center tracking-widest text-lg font-bold py-3 rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/30 dark:bg-indigo-950/20 text-[#1C1510] dark:text-white focus:outline-none focus:border-indigo-500 font-mono"
+                  className="w-full text-center tracking-widest text-lg font-bold py-3 rounded-2xl border border-[#DFCEBF] dark:border-[#523321] bg-[#F1E3D7]/20 dark:bg-[#382317]/20 text-[#1C1510] dark:text-white focus:outline-none focus:border-[#7A4C2E] dark:focus:border-[#C68A5E] font-mono"
                 />
               </div>
 
@@ -534,7 +534,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
                   type="button"
                   disabled={countdown > 0 || loading}
                   onClick={(e) => handleSendOtp(e)}
-                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 cursor-pointer transition-colors"
+                  className="font-semibold text-[#7A4C2E] dark:text-[#C68A5E] hover:underline disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {t.resendOtp}
                 </button>
@@ -543,7 +543,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] disabled:opacity-60 text-white dark:text-[#140C07] font-semibold text-sm py-3 px-4 shadow-sm cursor-pointer transition-colors"
               >
                 <span>
                   {loading
@@ -564,7 +564,7 @@ export const ShopkeeperSignupPage: React.FC<Props> = ({
             {lang === 'hi' ? 'पहले से पार्टनर खाता है? ' : 'Already registered your store? '}
             <Link
               to="/shopkeeper/login"
-              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition-colors"
+              className="font-semibold text-[#7A4C2E] dark:text-[#C68A5E] hover:underline transition-colors"
             >
               {lang === 'hi' ? 'दुकानदार लॉगिन' : 'Shopkeeper login'}
             </Link>

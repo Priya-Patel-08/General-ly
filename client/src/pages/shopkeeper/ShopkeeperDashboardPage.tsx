@@ -40,19 +40,19 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
 
   return (
     <div className="min-h-screen bg-[#F5ECE5] dark:bg-[#140C07] text-[#231710] dark:text-[#FAF4EE] pb-16 font-['Geist',sans-serif] transition-colors duration-150">
-      {/* Shopkeeper Navigation Bar (Distinct Business Slate/Indigo Theme) */}
+      {/* Shopkeeper Navigation Bar (General-ly Partner Brown Theme) */}
       <header className="sticky top-0 z-30 bg-[#FAF6F0]/90 dark:bg-[#22160F]/90 backdrop-blur border-b border-[#DFCEBF] dark:border-[#3D281E]">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-              <Storefront weight="fill" className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] flex items-center justify-center shadow-sm">
+              <Storefront weight="fill" className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-[#231710] dark:text-[#FAF4EE]">
                   General-ly Partner
                 </h1>
-                <span className="rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold px-2 py-0.5 border border-indigo-200 dark:border-indigo-800">
+                <span className="rounded-full bg-[#F1E3D7] dark:bg-[#382317] text-[#663B1E] dark:text-[#E6B58F] text-[11px] font-semibold px-2 py-0.5 border border-[#DFCEBF] dark:border-[#523321]">
                   {lang === 'hi' ? 'दुकानदार पोर्टल' : 'Shopkeeper portal'}
                 </span>
               </div>
@@ -70,7 +70,7 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#FAF6F0] dark:bg-[#22160F] px-2.5 py-1.5 text-xs font-medium text-[#231710] dark:text-[#FAF4EE] hover:bg-[#EDE2D7] dark:hover:bg-[#2C1D14] cursor-pointer transition-colors"
               title="Toggle language"
             >
-              <Globe weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Globe weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
               <span>{lang === 'en' ? 'हिंदी' : 'EN'}</span>
             </button>
 
@@ -91,7 +91,7 @@ export const ShopkeeperDashboardPage: React.FC<Props> = ({
 
             {/* User Chip */}
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#EDE2D7] dark:bg-[#1A100B] border border-[#DFCEBF] dark:border-[#3D281E] px-3 py-1.5 text-xs font-medium text-[#231710] dark:text-[#FAF4EE]">
-              <UserIcon weight="bold" className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <UserIcon weight="bold" className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
               <span>{user.name.split(' ')[0]}</span>
             </div>
 
