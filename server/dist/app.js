@@ -13,6 +13,7 @@ import notificationRoutes from './routes/notifications.js';
 import adminRoutes from './routes/admin.js';
 import udhaarRoutes from './routes/udhaar.js';
 import grihaUdyogRoutes from './routes/grihaUdyog.js';
+import festivalRoutes from './routes/festivals.js';
 import { config } from './config.js';
 export function createApp() {
     const app = express();
@@ -37,6 +38,7 @@ export function createApp() {
     app.use('/api/admin', adminRoutes);
     app.use('/api/udhaar', udhaarRoutes);
     app.use('/api/griha-udyog', grihaUdyogRoutes);
+    app.use('/api/festivals', festivalRoutes);
     app.use((err, _req, res, _next) => {
         console.error('Unhandled error:', err);
         res.status(500).json({ error: 'Internal server error' });

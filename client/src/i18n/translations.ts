@@ -54,6 +54,8 @@ export const TRANSLATIONS = {
     grihaUdyogTab: 'Griha Udyog (Papad)',
     grihaUdyogTitle: 'Homemade Papad & Griha Udyog',
     grihaUdyogSourcing: 'Griha Udyog Sourcing',
+    festivalDelight: 'Festival Delight',
+    festivalDemand: 'Festival Demand',
   },
   hi: {
     appName: 'General-ly',
@@ -108,5 +110,7 @@ export const TRANSLATIONS = {
     grihaUdyogTab: 'गृह उद्योग (घर का पापड़)',
     grihaUdyogTitle: 'महिला गृह उद्योग — घर का बना पापड़',
     grihaUdyogSourcing: 'गृह उद्योग थोक खरीद',
+    festivalDelight: 'त्योहार डिलाइट (मिठाई व पकवान)',
+    festivalDemand: 'त्योहार मांग (हाई-मार्जिन स्टॉक)',
   },
 } as const;

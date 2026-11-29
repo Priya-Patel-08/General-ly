@@ -472,3 +472,240 @@ export async function registerGrihaMaker(maker: {
     body: JSON.stringify(maker),
   });
 }
+
+export interface DeadStockItem {
+  id: string;
+  sku_name: string;
+  brand: string | null;
+  category: string;
+  price: number;
+  stock_qty: number;
+  unit: string;
+  pack_size: number;
+  supplier_name: string | null;
+  supplier_id: string | null;
+  lot_number: string | null;
+  purchase_cost: number;
+  do_not_reorder: number;
+  last_stocked_at: string;
+  total_sold_qty: number;
+  orders_count: number;
+  tied_up_capital: number;
+  days_in_inventory: number;
+  flag: string;
+  severity: 'high' | 'medium' | 'low';
+  recommendation: string;
+}
+
+export interface DeadStockSummary {
+  total_dead_stock_items: number;
+  zero_sales_items: number;
+  total_tied_up_capital: number;
+  total_unsold_units: number;
+  high_capital_locked_items: number;
+}
+
+export interface SupplierStockLot {
+  id: string;
+  store_id: string;
+  supplier_id: string | null;
+  supplier_name: string;
+  inventory_id: string | null;
+  sku_name: string;
+  lot_number: string;
+  quantity_received: number;
+  unit: string;
+  purchase_cost: number;
+  selling_price: number;
+  received_at: string;
+  status: string;
+  notes?: string;
+  current_stock?: number;
+  current_selling_price?: number;
+}
+
+export async function receiveSupplierStockLot(
+  storeId: string,
+  lot: {
+    sku_name: string;
+    supplier_name: string;
+    supplier_id?: string | null;
+    quantity_received: number;
+    unit?: string;
+    purchase_cost?: number;
+    selling_price: number;
+    category?: string;
+    brand?: string | null;
+    pack_size?: number;
+    notes?: string;
+  }
+): Promise<{ ok: boolean; message: string; lot: SupplierStockLot; item: unknown }> {
+  return apiFetch(`/api/stores/${storeId}/inventory/receive-lot`, {
+    method: 'POST',
+    body: JSON.stringify(lot),
+  });
+}
+
+export async function fetchSupplierStockLots(storeId: string): Promise<SupplierStockLot[]> {
+  const data = await apiFetch<{ ok: boolean; lots: SupplierStockLot[] }>(`/api/stores/${storeId}/inventory/stock-lots`);
+  return data.lots;
+}
+
+export async function toggleDoNotReorder(
+  storeId: string,
+  itemId: string
+): Promise<{ ok: boolean; do_not_reorder: number; message: string }> {
+  return apiFetch(`/api/stores/${storeId}/inventory/${itemId}/toggle-do-not-reorder`, {
+    method: 'POST',
+  });
+}
+
+export async function applyClearanceDiscount(
+  storeId: string,
+  itemId: string,
+  discountPercent: number
+): Promise<{ ok: boolean; old_price: number; new_price: number; discount_percent: number; message: string }> {
+  return apiFetch(`/api/stores/${storeId}/inventory/${itemId}/clearance-discount`, {
+    method: 'POST',
+    body: JSON.stringify({ discount_percent: discountPercent }),
+  });
+}
+
+// ---------------- Festive Seasons & Delights API ----------------
+
+export interface Festival {
+  id: string;
+  name: string;
+  name_hi: string;
+  season: string;
+  upcoming_month: string;
+  status: string;
+  description: string;
+  banner_tag: string;
+  emoji: string;
+  display_order: number;
+  items_count?: number;
+}
+
+export interface FestiveDelightItem {
+  id: string;
+  festival_id: string;
+  name: string;
+  name_hi: string;
+  category: 'sweets' | 'snacks' | 'puja_items' | 'gifts' | 'beverages';
+  description: string;
+  typical_shelf_life_days: number;
+  shelf_life_warning: string;
+  wholesale_cost: number;
+  retail_price: number;
+  market_mrp: number;
+  unit: string;
+  is_pure_desi_ghee: number;
+  image_emoji: string;
+  festival_name: string;
+  festival_name_hi: string;
+  festival_emoji: string;
+  festival_banner_tag: string;
+  savings_amount: number;
+  discount_pct: number;
+  available_stores: Array<{ store_id: string; store_name: string; price: number; stock_qty: number }>;
+  in_stock: boolean;
+}
+
+export interface FestiveDemandItem {
+  id: string;
+  festival_id: string;
+  name: string;
+  name_hi: string;
+  category: string;
+  description: string;
+  typical_shelf_life_days: number;
+  shelf_life_warning: string;
+  wholesale_cost: number;
+  retail_price: number;
+  market_mrp: number;
+  expected_margin_pct: number;
+  expected_demand_spike: string;
+  supplier_name: string;
+  supplier_min_lot: number;
+  unit: string;
+  is_pure_desi_ghee: number;
+  image_emoji: string;
+  festival_name: string;
+  festival_name_hi: string;
+  festival_emoji: string;
+  festival_season: string;
+  festival_month: string;
+  festival_banner_tag: string;
+  profit_per_unit: number;
+  profit_per_lot: number;
+  lot_total_investment: number;
+  lot_total_revenue: number;
+  shelf_life_severity: 'high_risk' | 'medium_risk' | 'safe';
+  is_procured: boolean;
+  procured_quantity: number;
+  procurement_status: string | null;
+}
+
+export interface FestiveDemandSummary {
+  total_seasonal_items: number;
+  average_margin_pct: number;
+  high_margin_range: string;
+  total_lot_profit_potential: number;
+  short_shelf_life_count: number;
+  already_procured_count: number;
+}
+
+export async function fetchFestivals(): Promise<Festival[]> {
+  const data = await apiFetch<{ ok: boolean; festivals: Festival[] }>('/api/festivals');
+  return data.festivals;
+}
+
+export async function fetchFestiveDelightItems(
+  festivalId?: string,
+  category?: string,
+  search?: string
+): Promise<FestiveDelightItem[]> {
+  const params = new URLSearchParams();
+  if (festivalId && festivalId !== 'all') params.set('festival_id', festivalId);
+  if (category && category !== 'all') params.set('category', category);
+  if (search && search.trim()) params.set('search', search.trim());
+
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  const data = await apiFetch<{ ok: boolean; items: FestiveDelightItem[] }>(`/api/festivals/delight${qs}`);
+  return data.items;
+}
+
+export async function fetchFestiveDemandItems(
+  storeId: string,
+  festivalId?: string
+): Promise<{ items: FestiveDemandItem[]; summary: FestiveDemandSummary }> {
+  const params = new URLSearchParams();
+  params.set('store_id', storeId);
+  if (festivalId && festivalId !== 'all') params.set('festival_id', festivalId);
+
+  const data = await apiFetch<{ ok: boolean; items: FestiveDemandItem[]; summary: FestiveDemandSummary }>(
+    `/api/festivals/demand?${params.toString()}`
+  );
+  return { items: data.items, summary: data.summary };
+}
+
+export async function procureFestiveLot(data: {
+  store_id: string;
+  festive_item_id: string;
+  quantity: number;
+  supplier_name?: string;
+  cost_per_unit?: number;
+  selling_price?: number;
+}): Promise<{ ok: boolean; message: string; procurement_id: string; lot_number: string; projected_profit: number }> {
+  return apiFetch('/api/festivals/procure', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function fetchStoreFestiveProcurements(storeId: string): Promise<any[]> {
+  const data = await apiFetch<{ ok: boolean; procurements: any[] }>(`/api/festivals/store-procurements/${storeId}`);
+  return data.procurements;
+}
+

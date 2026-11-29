@@ -368,7 +368,7 @@ router.post(
   }
 );
 
-// Shopkeeper demand insights
+// Shopkeeper demand insights & DeadStock Inventory Monitoring
 router.get('/:id/insights', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
   const db = getDb();
   const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(String(req.params.id)) as StoreRow | undefined;
@@ -386,9 +386,93 @@ router.get('/:id/insights', requireAuth, requireRole('shopkeeper', 'admin'), (re
       WHERE o.store_id = ? AND o.status != 'rejected' AND o.status != 'cancelled' AND oi.status != 'unavailable'
       GROUP BY oi.item_name
       ORDER BY total_qty DESC
-      LIMIT 8
+      LIMIT 10
     `)
     .all(String(req.params.id));
+
+  // DeadStock Inventory Monitoring: Items unsold or less frequently bought in the past 7 days
+  const inventoryRows = db
+    .prepare(`
+      SELECT 
+        si.id, si.sku_name, si.brand, si.category, si.price, si.stock_qty, si.unit, si.pack_size,
+        si.supplier_name, si.supplier_id, si.lot_number, si.purchase_cost, COALESCE(si.do_not_reorder, 0) AS do_not_reorder,
+        COALESCE(si.last_stocked_at, si.updated_at, datetime('now', '-10 days')) AS last_stocked_at,
+        COALESCE(sales.total_sold_qty, 0) AS total_sold_qty,
+        COALESCE(sales.orders_count, 0) AS orders_count,
+        ROUND(si.price * si.stock_qty, 2) AS tied_up_capital,
+        CAST(MAX(1, ROUND(julianday('now') - julianday(COALESCE(si.last_stocked_at, si.updated_at, datetime('now', '-10 days'))))) AS INTEGER) AS days_in_inventory
+      FROM store_inventory si
+      LEFT JOIN (
+        SELECT 
+          LOWER(oi.item_name) AS norm_name,
+          SUM(oi.confirmed_qty) AS total_sold_qty,
+          COUNT(DISTINCT oi.order_id) AS orders_count
+        FROM order_items oi
+        JOIN orders o ON o.id = oi.order_id
+        WHERE o.store_id = ?
+          AND o.status NOT IN ('rejected', 'cancelled')
+          AND oi.status != 'unavailable'
+          AND o.created_at >= datetime('now', '-7 days')
+        GROUP BY LOWER(oi.item_name)
+      ) sales ON LOWER(si.sku_name) = sales.norm_name
+      WHERE si.store_id = ? AND si.stock_qty > 0
+      ORDER BY total_sold_qty ASC, tied_up_capital DESC
+    `)
+    .all(String(req.params.id), String(req.params.id)) as Array<{
+      id: string;
+      sku_name: string;
+      brand: string | null;
+      category: string;
+      price: number;
+      stock_qty: number;
+      unit: string;
+      pack_size: number;
+      supplier_name: string | null;
+      supplier_id: string | null;
+      lot_number: string | null;
+      purchase_cost: number;
+      do_not_reorder: number;
+      last_stocked_at: string;
+      total_sold_qty: number;
+      orders_count: number;
+      tied_up_capital: number;
+      days_in_inventory: number;
+    }>;
+
+  // Filter items unsold or less frequently bought in 7 days
+  const deadStockItems = inventoryRows
+    .filter((it) => it.total_sold_qty <= 1)
+    .map((it) => {
+      const isZeroSale = it.total_sold_qty === 0;
+      const flag = isZeroSale ? 'Zero Sales in 7 Days' : 'Less Frequently Bought Item';
+      const severity = it.tied_up_capital >= 5000 ? 'high' : it.tied_up_capital >= 2000 ? 'medium' : 'low';
+
+      let recommendation = '';
+      if (isZeroSale) {
+        recommendation = 'Do NOT reorder next time from supplier. Consider running a 10%-15% clearance discount to unlock capital.';
+      } else {
+        recommendation = 'Low buyer demand. Reduce future supplier lot size and bundle with fast-moving staples.';
+      }
+
+      return {
+        ...it,
+        flag,
+        severity,
+        recommendation,
+      };
+    });
+
+  const totalDeadStockCapital = deadStockItems.reduce((sum, it) => sum + it.tied_up_capital, 0);
+  const totalUnsoldUnits = deadStockItems.reduce((sum, it) => sum + it.stock_qty, 0);
+  const zeroSalesCount = deadStockItems.filter((it) => it.total_sold_qty === 0).length;
+
+  const deadStockSummary = {
+    total_dead_stock_items: deadStockItems.length,
+    zero_sales_items: zeroSalesCount,
+    total_tied_up_capital: Math.round(totalDeadStockCapital),
+    total_unsold_units: Math.round(totalUnsoldUnits),
+    high_capital_locked_items: deadStockItems.filter((it) => it.severity === 'high').length,
+  };
 
   const outOfStockRequests = db
     .prepare(`
@@ -429,10 +513,235 @@ router.get('/:id/insights', requireAuth, requireRole('shopkeeper', 'admin'), (re
 
   res.json({
     top_selling: topSelling,
+    dead_stock: deadStockItems,
+    dead_stock_summary: deadStockSummary,
     out_of_stock_requests: outOfStockRequests,
     daily_summary: dailySummary,
     weekly_summary: weeklySummary,
     daily_trend: dailyTrend,
+  });
+});
+
+// Receive a supplier stock lot and add up to inventory
+router.post('/:id/inventory/receive-lot', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
+  const db = getDb();
+  const storeId = String(req.params.id);
+  const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(storeId) as StoreRow | undefined;
+  if (!store || (req.user!.role !== 'admin' && store.owner_id !== req.user!.id)) {
+    res.status(403).json({ error: 'Forbidden or store not found' });
+    return;
+  }
+
+  const schema = z.object({
+    sku_name: z.string().min(1),
+    supplier_name: z.string().min(1),
+    supplier_id: z.string().optional().nullable(),
+    quantity_received: z.number().positive(),
+    unit: z.string().default('piece'),
+    purchase_cost: z.number().min(0).default(0),
+    selling_price: z.number().positive(),
+    category: z.string().default('Groceries'),
+    brand: z.string().optional().nullable(),
+    pack_size: z.number().positive().default(1),
+    notes: z.string().optional(),
+  });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid stock lot payload', details: parsed.error.flatten() });
+    return;
+  }
+
+  const {
+    sku_name,
+    supplier_name,
+    supplier_id,
+    quantity_received,
+    unit,
+    purchase_cost,
+    selling_price,
+    category,
+    brand,
+    pack_size,
+    notes,
+  } = parsed.data;
+
+  const lotNumber = `LOT-${sku_name.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+  const lotId = crypto.randomUUID();
+
+  db.exec('BEGIN TRANSACTION');
+  try {
+    // Find existing inventory item by SKU name
+    const existing = db
+      .prepare('SELECT id, stock_qty FROM store_inventory WHERE store_id = ? AND LOWER(sku_name) = LOWER(?)')
+      .get(storeId, sku_name) as { id: string; stock_qty: number } | undefined;
+
+    let inventoryId: string;
+    if (existing) {
+      inventoryId = existing.id;
+      db.prepare(`
+        UPDATE store_inventory 
+        SET stock_qty = stock_qty + ?, 
+            price = ?, 
+            supplier_name = ?, 
+            supplier_id = ?, 
+            lot_number = ?, 
+            purchase_cost = ?,
+            last_stocked_at = datetime('now'),
+            in_stock = 1,
+            updated_at = datetime('now')
+        WHERE id = ?
+      `).run(quantity_received, selling_price, supplier_name, supplier_id || null, lotNumber, purchase_cost, inventoryId);
+    } else {
+      inventoryId = crypto.randomUUID();
+      db.prepare(`
+        INSERT INTO store_inventory (
+          id, store_id, sku_name, brand, category, pack_size, unit,
+          price, stock_qty, in_stock, supplier_name, supplier_id,
+          lot_number, purchase_cost, last_stocked_at, aliases_text
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, datetime('now'), ?)
+      `).run(
+        inventoryId,
+        storeId,
+        sku_name,
+        brand || null,
+        category,
+        pack_size,
+        unit,
+        selling_price,
+        quantity_received,
+        supplier_name,
+        supplier_id || null,
+        lotNumber,
+        purchase_cost,
+        sku_name.toLowerCase()
+      );
+    }
+
+    // Insert into supplier_stock_lots
+    db.prepare(`
+      INSERT INTO supplier_stock_lots (
+        id, store_id, supplier_id, supplier_name, inventory_id, sku_name,
+        lot_number, quantity_received, unit, purchase_cost, selling_price,
+        received_at, status, notes
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), 'active', ?)
+    `).run(
+      lotId,
+      storeId,
+      supplier_id || null,
+      supplier_name,
+      inventoryId,
+      sku_name,
+      lotNumber,
+      quantity_received,
+      unit,
+      purchase_cost,
+      selling_price,
+      notes || `Stock lot received from ${supplier_name}. Added ${quantity_received} ${unit} to inventory.`
+    );
+
+    db.exec('COMMIT');
+
+    const updatedItem = db.prepare('SELECT * FROM store_inventory WHERE id = ?').get(inventoryId);
+    const createdLot = db.prepare('SELECT * FROM supplier_stock_lots WHERE id = ?').get(lotId);
+
+    res.json({
+      ok: true,
+      message: `Stock lot ${lotNumber} received successfully! Added ${quantity_received} ${unit} to inventory.`,
+      item: updatedItem,
+      lot: createdLot,
+    });
+  } catch (err) {
+    db.exec('ROLLBACK');
+    console.error('Error receiving supplier stock lot:', err);
+    res.status(500).json({ error: (err as Error).message || 'Failed to receive stock lot' });
+  }
+});
+
+// Get received supplier stock lots for store
+router.get('/:id/inventory/stock-lots', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
+  const db = getDb();
+  const storeId = String(req.params.id);
+  const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(storeId) as StoreRow | undefined;
+  if (!store || (req.user!.role !== 'admin' && store.owner_id !== req.user!.id)) {
+    res.status(403).json({ error: 'Forbidden or store not found' });
+    return;
+  }
+
+  const lots = db
+    .prepare(`
+      SELECT ssl.*, si.price AS current_selling_price, si.stock_qty AS current_stock
+      FROM supplier_stock_lots ssl
+      LEFT JOIN store_inventory si ON ssl.inventory_id = si.id
+      WHERE ssl.store_id = ?
+      ORDER BY ssl.received_at DESC
+      LIMIT 50
+    `)
+    .all(storeId);
+
+  res.json({ ok: true, lots });
+});
+
+// Toggle "Do Not Reorder / कम बिकने वाला सामान" flag on an inventory item
+router.post('/:id/inventory/:itemId/toggle-do-not-reorder', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
+  const db = getDb();
+  const storeId = String(req.params.id);
+  const itemId = String(req.params.itemId);
+
+  const item = db.prepare('SELECT id, do_not_reorder, sku_name FROM store_inventory WHERE id = ? AND store_id = ?').get(itemId, storeId) as
+    | { id: string; do_not_reorder: number; sku_name: string }
+    | undefined;
+
+  if (!item) {
+    res.status(404).json({ error: 'Inventory item not found' });
+    return;
+  }
+
+  const newStatus = item.do_not_reorder === 1 ? 0 : 1;
+  db.prepare('UPDATE store_inventory SET do_not_reorder = ?, updated_at = datetime(\'now\') WHERE id = ?').run(newStatus, itemId);
+
+  res.json({
+    ok: true,
+    do_not_reorder: newStatus,
+    message: newStatus === 1
+      ? `Flagged "${item.sku_name}" as Do Not Reorder. Supplier lot purchases will be avoided.`
+      : `Removed Do Not Reorder flag from "${item.sku_name}".`,
+  });
+});
+
+// Apply clearance discount to deadstock item to unlock capital
+router.post('/:id/inventory/:itemId/clearance-discount', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
+  const db = getDb();
+  const storeId = String(req.params.id);
+  const itemId = String(req.params.itemId);
+  const { discount_percent } = req.body;
+
+  const pct = Number(discount_percent) || 10;
+  if (pct <= 0 || pct > 50) {
+    res.status(400).json({ error: 'Discount percent must be between 1% and 50%' });
+    return;
+  }
+
+  const item = db.prepare('SELECT id, price, sku_name FROM store_inventory WHERE id = ? AND store_id = ?').get(itemId, storeId) as
+    | { id: string; price: number; sku_name: string }
+    | undefined;
+
+  if (!item) {
+    res.status(404).json({ error: 'Inventory item not found' });
+    return;
+  }
+
+  const oldPrice = item.price;
+  const newPrice = Math.round(oldPrice * (1 - pct / 100));
+
+  db.prepare('UPDATE store_inventory SET price = ?, updated_at = datetime(\'now\') WHERE id = ?').run(newPrice, itemId);
+
+  res.json({
+    ok: true,
+    old_price: oldPrice,
+    new_price: newPrice,
+    discount_percent: pct,
+    message: `Applied ${pct}% clearance discount on "${item.sku_name}". Price reduced from ₹${oldPrice} to ₹${newPrice}.`,
   });
 });
 
