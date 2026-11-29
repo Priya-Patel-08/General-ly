@@ -427,4 +427,97 @@ describe('General-ly End-to-End MVP Flow', () => {
     assert.equal(logoutRes.status, 200);
     assert.equal(logoutRes.json.ok, true);
   });
+
+  it('9. Store Partner Portal walk-in voice order flow', async () => {
+    // 1. Login as Shopkeeper
+    const shopLogin = await reqJson('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'shopkeeper' }),
+    });
+    assert.equal(shopLogin.status, 200);
+    const shopToken = shopLogin.json.token as string;
+
+    // 2. Parse multi-item continuous voice order transcript
+    const voiceParse = await reqJson(
+      '/api/voice/parse',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          transcript: '2 kilo gehu aata, 1 litre mustard oil, paanch sau gram toor dal aur 6 ande',
+        }),
+      },
+      shopToken
+    );
+    assert.equal(voiceParse.status, 200);
+    const parsedItems = voiceParse.json.items as Array<{
+      product_name_normalized: string;
+      quantity: number;
+      unit: string;
+    }>;
+    assert.ok(parsedItems.length >= 3, 'Should parse multiple items from continuous voice speech');
+
+    // 3. Get shopkeeper store ID
+    const storesRes = await reqJson('/api/stores/my', {}, shopToken);
+    assert.equal(storesRes.status, 200);
+    const store = storesRes.json.stores[0] as { id: string; name: string };
+    assert.ok(store?.id);
+
+    // 4. Create walk-in order from parsed items
+    const walkInOrderRes = await reqJson(
+      '/api/orders/walk-in',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          store_id: store.id,
+          customer_name: 'Counter Customer Sharma Ji',
+          customer_phone: '+919876543210',
+          payment_method: 'cash',
+          items: parsedItems.map((it) => ({
+            item_name: it.product_name_normalized,
+            requested_qty: it.quantity,
+            confirmed_qty: it.quantity,
+            unit: it.unit,
+            unit_price: 50,
+            status: 'available',
+          })),
+        }),
+      },
+      shopToken
+    );
+    assert.equal(walkInOrderRes.status, 201);
+    const createdOrder = walkInOrderRes.json.order as {
+      id: string;
+      order_number: string;
+      status: string;
+      bill_confirmed: number;
+      payment_method: string;
+      payment_status: string;
+      final_total: number;
+    };
+    assert.ok(createdOrder.order_number.startsWith('VK-WALK-'));
+    assert.equal(createdOrder.status, 'completed');
+    assert.equal(createdOrder.bill_confirmed, 1);
+    assert.equal(createdOrder.payment_method, 'pay_at_pickup');
+    assert.equal(createdOrder.payment_status, 'paid');
+    assert.ok(createdOrder.final_total > 0);
+
+    // 5. Verify buyer role cannot call /api/orders/walk-in (blocked by role middleware)
+    const buyerLogin = await reqJson('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'buyer' }),
+    });
+    const buyerToken = buyerLogin.json.token as string;
+    const buyerForbidden = await reqJson(
+      '/api/orders/walk-in',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          store_id: store.id,
+          items: [{ item_name: 'Atta', requested_qty: 1, confirmed_qty: 1, unit: 'kg', unit_price: 40 }],
+        }),
+      },
+      buyerToken
+    );
+    assert.equal(buyerForbidden.status, 403);
+  });
 });

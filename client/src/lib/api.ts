@@ -709,3 +709,31 @@ export async function fetchStoreFestiveProcurements(storeId: string): Promise<an
   return data.procurements;
 }
 
+export interface WalkInOrderItemInput {
+  inventory_id?: string | null;
+  item_name: string;
+  requested_qty: number;
+  confirmed_qty: number;
+  unit: string;
+  unit_price: number;
+  status?: 'available' | 'partial' | 'unavailable' | 'substituted';
+  alternative_suggestion?: string | null;
+}
+
+export interface CreateWalkInOrderPayload {
+  store_id: string;
+  customer_name?: string;
+  customer_phone?: string;
+  payment_method?: 'cash' | 'upi' | 'udhaar' | 'pay_at_pickup';
+  customer_note?: string;
+  items: WalkInOrderItemInput[];
+}
+
+export async function createWalkInOrder(payload: CreateWalkInOrderPayload): Promise<{ order: Order }> {
+  return apiFetch<{ order: Order }>('/api/orders/walk-in', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+

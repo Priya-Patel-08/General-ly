@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { broadcastToStore, broadcastToUser } from '../services/realtime.js';
 import { sendNotification } from '../services/notifications.js';
 import { generateInvoicePdf } from '../services/pdf.js';
+import { convertToInventoryPacks } from '../services/matching.js';
 
 const router = Router();
 
@@ -245,6 +246,237 @@ router.post('/', requireAuth, requireRole('buyer'), (req, res) => {
     channels: ['in_app', 'push'],
   });
 
+  res.status(201).json({ order });
+});
+
+// Create Walk-in / Offline Voice Order by Shopkeeper
+const CreateWalkInOrderSchema = z.object({
+  store_id: z.string(),
+  customer_name: z.string().optional(),
+  customer_phone: z.string().optional(),
+  payment_method: z.enum(['cash', 'upi', 'udhaar', 'pay_at_pickup']).default('cash'),
+  customer_note: z.string().max(400).optional(),
+  items: z
+    .array(
+      z.object({
+        inventory_id: z.string().nullable().optional(),
+        item_name: z.string().min(1),
+        requested_qty: z.number().positive(),
+        confirmed_qty: z.number().min(0),
+        unit: z.string().min(1),
+        unit_price: z.number().min(0),
+        line_total: z.number().min(0).optional(),
+        status: z.enum(['available', 'partial', 'unavailable', 'substituted']).default('available'),
+        alternative_suggestion: z.string().nullable().optional(),
+      })
+    )
+    .min(1, 'Order must contain at least one item'),
+});
+
+router.post('/walk-in', requireAuth, requireRole('shopkeeper', 'admin'), (req, res) => {
+  const parsed = CreateWalkInOrderSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid walk-in order payload', details: parsed.error.flatten() });
+    return;
+  }
+
+  const db = getDb();
+  const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(parsed.data.store_id) as
+    | { id: string; owner_id: string; name: string; approval_status: string }
+    | undefined;
+
+  if (!store || (req.user!.role !== 'admin' && store.owner_id !== req.user!.id)) {
+    res.status(403).json({ error: 'Store not found or you are not authorized to take orders for this store' });
+    return;
+  }
+
+  // Identify or create customer user
+  let customerId = '';
+  const inputPhone = parsed.data.customer_phone?.trim();
+  const inputName = parsed.data.customer_name?.trim() || 'Walk-in Customer';
+
+  if (inputPhone) {
+    const formattedPhone = inputPhone.startsWith('+91') ? inputPhone : `+91${inputPhone.replace(/\D/g, '').slice(-10)}`;
+    const existingUser = db.prepare('SELECT id, name FROM users WHERE phone = ?').get(formattedPhone) as { id: string; name: string } | undefined;
+    if (existingUser) {
+      customerId = existingUser.id;
+      if (inputName && inputName !== 'Walk-in Customer' && inputName !== 'Counter Walk-in' && inputName !== existingUser.name) {
+        db.prepare('UPDATE users SET name = ? WHERE id = ?').run(inputName, existingUser.id);
+      }
+    } else {
+      const newCustId = crypto.randomUUID();
+      db.prepare(
+        'INSERT INTO users (id, phone, name, role, preferred_language) VALUES (?, ?, ?, ?, ?)'
+      ).run(newCustId, formattedPhone, inputName, 'buyer', 'hi-en');
+      customerId = newCustId;
+    }
+  } else {
+    // Default walk-in customer account
+    const defaultWalkIn = db.prepare("SELECT id FROM users WHERE phone = '+910000000000'").get() as { id: string } | undefined;
+    if (defaultWalkIn) {
+      customerId = defaultWalkIn.id;
+    } else {
+      const newWalkInId = '00000000-0000-4000-8000-000000000000';
+      db.prepare(
+        'INSERT INTO users (id, phone, name, role, preferred_language) VALUES (?, ?, ?, ?, ?)'
+      ).run(newWalkInId, '+910000000000', 'Walk-in Counter Customer', 'buyer', 'hi-en');
+      customerId = newWalkInId;
+    }
+  }
+
+  const itemsToInsert = parsed.data.items;
+  let subtotal = 0;
+  const computedLines: number[] = [];
+
+  for (const it of itemsToInsert) {
+    if (it.status === 'unavailable') {
+      computedLines.push(0);
+      continue;
+    }
+
+    let lineTotal = it.line_total;
+    if (lineTotal === undefined) {
+      if (it.inventory_id) {
+        const invRow = db.prepare('SELECT pack_size, unit, price FROM store_inventory WHERE id = ?').get(it.inventory_id) as
+          | { pack_size: number; unit: string; price: number }
+          | undefined;
+        if (invRow) {
+          const { packsNeeded } = convertToInventoryPacks(it.confirmed_qty, it.unit, invRow.pack_size || 1, invRow.unit || 'piece');
+          lineTotal = Number((packsNeeded * it.unit_price).toFixed(2));
+        }
+      }
+      if (lineTotal === undefined) {
+        if (it.unit.toLowerCase() === 'g' && it.confirmed_qty >= 10) {
+          lineTotal = Number(((it.confirmed_qty / 1000) * it.unit_price).toFixed(2));
+        } else if (it.unit.toLowerCase() === 'ml' && it.confirmed_qty >= 10) {
+          lineTotal = Number(((it.confirmed_qty / 1000) * it.unit_price).toFixed(2));
+        } else {
+          lineTotal = Number((it.confirmed_qty * it.unit_price).toFixed(2));
+        }
+      }
+    }
+
+    computedLines.push(lineTotal);
+    subtotal += lineTotal;
+  }
+
+  subtotal = Number(subtotal.toFixed(2));
+  const taxAmount = Number((subtotal * 0.025).toFixed(2));
+  const finalTotal = Number((subtotal + taxAmount).toFixed(2));
+
+  // Check previous Udhaar if customer is identified
+  const udhaarRow = db
+    .prepare('SELECT balance FROM customer_udhaar WHERE store_id = ? AND customer_id = ?')
+    .get(store.id, customerId) as { balance?: number } | undefined;
+  const customerPrevUdhaar = Number((udhaarRow?.balance || 0).toFixed(2));
+  const totalWithUdhaar = Number((finalTotal + customerPrevUdhaar).toFixed(2));
+
+  const orderId = crypto.randomUUID();
+  const orderNumber = `VK-WALK-${new Date().getFullYear().toString().slice(-2)}${String(Math.floor(10000 + Math.random() * 90000))}`;
+  const paymentMethod = parsed.data.payment_method;
+  const paymentStatus = paymentMethod === 'udhaar' ? 'pending' : 'paid';
+  const dbPaymentMethod = paymentMethod === 'upi' ? 'upi' : 'pay_at_pickup';
+
+  db.prepare(`
+    INSERT INTO orders (
+      id, order_number, customer_id, store_id, quotation_id, list_id,
+      status, fulfillment_type, delivery_address, customer_note, shopkeeper_note,
+      subtotal, tax_amount, delivery_fee, final_total, bill_confirmed,
+      payment_status, payment_method, previous_udhaar, total_with_udhaar
+    ) VALUES (?, ?, ?, ?, NULL, NULL, 'completed', 'pickup', 'Store Counter / Walk-in', ?, 'Walk-in Voice Order', ?, ?, 0, ?, 1, ?, ?, ?, ?)
+  `).run(
+    orderId,
+    orderNumber,
+    customerId,
+    store.id,
+    parsed.data.customer_note || null,
+    subtotal,
+    taxAmount,
+    finalTotal,
+    paymentStatus,
+    dbPaymentMethod,
+    customerPrevUdhaar,
+    totalWithUdhaar
+  );
+
+  const insertOrderItem = db.prepare(`
+    INSERT INTO order_items (
+      id, order_id, inventory_id, item_name, requested_qty, confirmed_qty,
+      unit, unit_price, line_total, status, alternative_suggestion
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (let idx = 0; idx < itemsToInsert.length; idx++) {
+    const it = itemsToInsert[idx];
+    const lineTotal = computedLines[idx] ?? (it.status === 'unavailable' ? 0 : Number((it.confirmed_qty * it.unit_price).toFixed(2)));
+    insertOrderItem.run(
+      crypto.randomUUID(),
+      orderId,
+      it.inventory_id || null,
+      it.item_name,
+      it.requested_qty,
+      it.confirmed_qty,
+      it.unit,
+      it.unit_price,
+      lineTotal,
+      it.status,
+      it.alternative_suggestion || null
+    );
+  }
+
+  // Record payment in payments table if cash / upi
+  if (paymentMethod === 'cash' || paymentMethod === 'upi') {
+    db.prepare(`
+      INSERT INTO payments (
+        id, order_id, customer_id, amount, status, method, created_at
+      ) VALUES (?, ?, ?, ?, 'captured', ?, datetime('now'))
+    `).run(crypto.randomUUID(), orderId, customerId, finalTotal, dbPaymentMethod);
+  }
+
+  // If Udhaar payment, record in customer_udhaar & udhaar_transactions
+  if (paymentMethod === 'udhaar') {
+    let rec = db.prepare('SELECT id, balance FROM customer_udhaar WHERE store_id = ? AND customer_id = ?').get(store.id, customerId) as { id: string; balance: number } | undefined;
+    if (!rec) {
+      const newRecId = crypto.randomUUID();
+      db.prepare(`
+        INSERT INTO customer_udhaar (id, store_id, customer_id, balance, credit_limit, status)
+        VALUES (?, ?, ?, 0.0, 5000.0, 'active')
+      `).run(newRecId, store.id, customerId);
+      rec = { id: newRecId, balance: 0.0 };
+    }
+    const balanceBefore = Number(rec.balance || 0);
+    const balanceAfter = Number((balanceBefore + finalTotal).toFixed(2));
+    db.prepare(`UPDATE customer_udhaar SET balance = ?, updated_at = datetime('now') WHERE id = ?`).run(balanceAfter, rec.id);
+    db.prepare(`
+      INSERT INTO udhaar_transactions (
+        id, store_id, party_type, party_id, order_id, type,
+        amount, balance_before, balance_after, notes, created_by
+      ) VALUES (?, ?, 'customer', ?, ?, 'credit_added', ?, ?, ?, ?, ?)
+    `).run(
+      crypto.randomUUID(),
+      store.id,
+      customerId,
+      orderId,
+      finalTotal,
+      balanceBefore,
+      balanceAfter,
+      `Walk-in Voice Order ${orderNumber} Udhaar`,
+      req.user!.id
+    );
+  }
+
+  // Decrement store inventory
+  const decStmt = db.prepare(
+    'UPDATE store_inventory SET stock_qty = MAX(0, stock_qty - ?), in_stock = CASE WHEN stock_qty - ? > 0 THEN 1 ELSE 0 END WHERE id = ?'
+  );
+  for (const it of itemsToInsert) {
+    if (it.inventory_id && it.confirmed_qty > 0) {
+      decStmt.run(it.confirmed_qty, it.confirmed_qty, it.inventory_id);
+    }
+  }
+
+  const order = hydrateOrder(db, orderId);
+  broadcastToStore(store.id, 'order:new', order);
   res.status(201).json({ order });
 });
 
