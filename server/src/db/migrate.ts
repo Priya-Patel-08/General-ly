@@ -36,6 +36,13 @@ export function runMigrations(db: DatabaseSync = getDb()): void {
     db.exec(udhaarSql);
   }
 
+  // Apply 006 Griha Udyog (Homemade Papad) schema migration
+  const grihaPath = path.resolve(__dirname, '../../../database/migrations/006_griha_udyog_papad.sql');
+  if (fs.existsSync(grihaPath)) {
+    const grihaSql = fs.readFileSync(grihaPath, 'utf-8');
+    db.exec(grihaSql);
+  }
+
   // Ensure orders table has previous_udhaar and total_with_udhaar columns
   try {
     const orderCols = db.prepare('PRAGMA table_info(orders)').all() as Array<{ name: string }>;

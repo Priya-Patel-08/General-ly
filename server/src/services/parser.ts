@@ -98,6 +98,7 @@ const CANONICAL_MAPPINGS: Array<{ aliases: string[]; canonical: string; defaultU
   { aliases: ['rajma', 'kidney beans', 'राजमा'], canonical: 'rajma', defaultUnit: 'g' },
   { aliases: ['chole', 'kabuli chana', 'chickpeas', 'छोले'], canonical: 'kabuli chana', defaultUnit: 'g' },
   { aliases: ['haldi', 'turmeric', 'turmeric powder', 'हल्दी'], canonical: 'turmeric powder', defaultUnit: 'g' },
+  { aliases: ['papad', 'papads', 'ghar ka papad', 'moong papad', 'urad papad', 'khichiya', 'पापड़', 'पापड'], canonical: 'papad (ghar ka papad)', defaultUnit: 'packet' },
   { aliases: ['lal mirch', 'mirch', 'mirchi', 'red chilli powder', 'chilli powder', 'मिर्च'], canonical: 'red chilli powder', defaultUnit: 'g' },
   { aliases: ['dhaniya powder', 'dhania', 'coriander powder', 'धनिया'], canonical: 'coriander powder', defaultUnit: 'g' },
   { aliases: ['jeera', 'cumin', 'cumin seeds', 'जीरा'], canonical: 'cumin seeds', defaultUnit: 'g' },

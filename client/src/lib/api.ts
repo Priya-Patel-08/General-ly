@@ -353,3 +353,122 @@ export async function logoutSession(): Promise<void> {
   }
   setAuthToken(null);
 }
+
+export interface GrihaUdyogMaker {
+  id: string;
+  name: string;
+  contact_person: string;
+  phone: string;
+  address: string;
+  locality: string;
+  story: string;
+  years_active: number;
+  avatar_emoji: string;
+  rating: number;
+  total_orders: number;
+  total_earnings: number;
+  verified: number;
+  listings?: PapadListing[];
+}
+
+export interface PapadListing {
+  id: string;
+  maker_id: string;
+  title: string;
+  variety: string;
+  description: string;
+  ingredients: string;
+  pack_weight_g: number;
+  retail_price: number;
+  wholesale_price: number;
+  min_wholesale_qty: number;
+  stock_qty: number;
+  is_available: number;
+  badge: string;
+  maker_name?: string;
+  maker_contact?: string;
+  maker_phone?: string;
+  maker_address?: string;
+  maker_locality?: string;
+  maker_story?: string;
+  maker_rating?: number;
+  maker_orders?: number;
+  maker_emoji?: string;
+}
+
+export interface PapadOrder {
+  id: string;
+  order_number: string;
+  order_type: 'buyer_retail' | 'shopkeeper_wholesale';
+  maker_id: string;
+  listing_id: string;
+  listing_title?: string;
+  variety?: string;
+  pack_weight_g?: number;
+  maker_name?: string;
+  maker_phone?: string;
+  customer_name: string;
+  customer_phone: string;
+  delivery_address: string;
+  quantity: number;
+  unit_price: number;
+  total_amount: number;
+  payment_method: string;
+  payment_status: string;
+  order_status: string;
+  notes?: string;
+  created_at: string;
+}
+
+export async function fetchGrihaUdyogMakers(): Promise<GrihaUdyogMaker[]> {
+  const data = await apiFetch<{ ok: boolean; makers: GrihaUdyogMaker[] }>('/api/griha-udyog/makers');
+  return data.makers;
+}
+
+export async function fetchPapadListings(variety?: string, search?: string): Promise<PapadListing[]> {
+  const params = new URLSearchParams();
+  if (variety && variety !== 'all') params.set('variety', variety);
+  if (search && search.trim()) params.set('search', search.trim());
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  const data = await apiFetch<{ ok: boolean; listings: PapadListing[] }>(`/api/griha-udyog/listings${qs}`);
+  return data.listings;
+}
+
+export async function createPapadOrder(order: {
+  listing_id: string;
+  order_type: 'buyer_retail' | 'shopkeeper_wholesale';
+  quantity: number;
+  store_id?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  delivery_address?: string;
+  payment_method?: 'cod' | 'upi' | 'credit_khata';
+  notes?: string;
+}): Promise<{ ok: boolean; message: string; order: PapadOrder }> {
+  return apiFetch('/api/griha-udyog/orders', {
+    method: 'POST',
+    body: JSON.stringify(order),
+  });
+}
+
+export async function fetchPapadOrders(storeId?: string): Promise<PapadOrder[]> {
+  const qs = storeId ? `?store_id=${encodeURIComponent(storeId)}` : '';
+  const data = await apiFetch<{ ok: boolean; orders: PapadOrder[] }>(`/api/griha-udyog/orders${qs}`);
+  return data.orders;
+}
+
+export async function registerGrihaMaker(maker: {
+  name: string;
+  contact_person: string;
+  phone: string;
+  address: string;
+  locality?: string;
+  story?: string;
+  years_active?: number;
+  avatar_emoji?: string;
+}): Promise<{ ok: boolean; message: string; maker: GrihaUdyogMaker }> {
+  return apiFetch('/api/griha-udyog/makers', {
+    method: 'POST',
+    body: JSON.stringify(maker),
+  });
+}
