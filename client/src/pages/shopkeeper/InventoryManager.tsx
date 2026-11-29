@@ -1,6 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Trash2, Upload, Download } from 'lucide-react';
-import { apiFetch, getAuthToken } from '../../lib/api';
+import {
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+  Download,
+  PackagePlus,
+  Boxes,
+  Ban,
+  Clock,
+  ShieldAlert,
+  Tag,
+  Truck,
+  CheckCircle2,
+} from 'lucide-react';
+import {
+  apiFetch,
+  getAuthToken,
+  receiveSupplierStockLot,
+  toggleDoNotReorder,
+} from '../../lib/api';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
 
 interface InventoryItem {
@@ -14,6 +33,12 @@ interface InventoryItem {
   stock_qty: number;
   in_stock: number;
   aliases_text: string;
+  supplier_name?: string | null;
+  supplier_id?: string | null;
+  lot_number?: string | null;
+  purchase_cost?: number;
+  do_not_reorder?: number;
+  last_stocked_at?: string | null;
 }
 
 interface Props {
@@ -26,6 +51,9 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
   const t = TRANSLATIONS[lang];
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [search, setSearch] = useState('');
+  const [filterMode, setFilterMode] = useState<'all' | 'in_stock' | 'low_stock' | 'dead_stock'>('all');
+
+  // Single product state
   const [newSku, setNewSku] = useState({
     sku_name: '',
     brand: '',
@@ -35,6 +63,21 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
     price: '',
     stock_qty: '20',
   });
+
+  // Supplier Lot Intake modal state
+  const [showLotModal, setShowLotModal] = useState(false);
+  const [lotForm, setLotForm] = useState({
+    sku_name: '',
+    supplier_name: 'Aashirvaad & ITC Staples Hub',
+    quantity_received: 24,
+    unit: 'packet',
+    purchase_cost: 35,
+    selling_price: 45,
+    category: 'Groceries',
+    brand: '',
+    notes: '',
+  });
+  const [submittingLot, setSubmittingLot] = useState(false);
 
   const loadInventory = useCallback(async () => {
     try {
@@ -70,6 +113,56 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
       });
       setNewSku({ sku_name: '', brand: '', category: 'Groceries', pack_size: '1', unit: 'kg', price: '', stock_qty: '20' });
       onToast('Product added to inventory');
+      await loadInventory();
+    } catch (err) {
+      onToast((err as Error).message);
+    }
+  };
+
+  const handleReceiveLot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lotForm.sku_name.trim() || !lotForm.supplier_name.trim()) {
+      onToast('Please enter both SKU and Supplier name');
+      return;
+    }
+    setSubmittingLot(true);
+    try {
+      const res = await receiveSupplierStockLot(storeId, {
+        sku_name: lotForm.sku_name.trim(),
+        supplier_name: lotForm.supplier_name.trim(),
+        quantity_received: Number(lotForm.quantity_received),
+        unit: lotForm.unit,
+        purchase_cost: Number(lotForm.purchase_cost) || 0,
+        selling_price: Number(lotForm.selling_price),
+        category: lotForm.category,
+        brand: lotForm.brand.trim() || null,
+        notes: lotForm.notes,
+      });
+      onToast(res.message);
+      setShowLotModal(false);
+      setLotForm({
+        sku_name: '',
+        supplier_name: 'Aashirvaad & ITC Staples Hub',
+        quantity_received: 24,
+        unit: 'packet',
+        purchase_cost: 35,
+        selling_price: 45,
+        category: 'Groceries',
+        brand: '',
+        notes: '',
+      });
+      await loadInventory();
+    } catch (err) {
+      onToast((err as Error).message);
+    } finally {
+      setSubmittingLot(false);
+    }
+  };
+
+  const handleToggleDoNotReorder = async (item: InventoryItem) => {
+    try {
+      const res = await toggleDoNotReorder(storeId, item.id);
+      onToast(res.message);
       await loadInventory();
     } catch (err) {
       onToast((err as Error).message);
@@ -136,9 +229,17 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
     URL.revokeObjectURL(url);
   };
 
+  // Filter items
+  const filteredItems = items.filter((it) => {
+    if (filterMode === 'in_stock') return it.in_stock === 1 && it.stock_qty > 0;
+    if (filterMode === 'low_stock') return it.stock_qty > 0 && it.stock_qty < 10;
+    if (filterMode === 'dead_stock') return it.do_not_reorder === 1 || (it.lot_number && it.stock_qty > 20);
+    return true;
+  });
+
   return (
     <div className="space-y-4">
-      {/* Search & Bulk CSV/Excel Upload */}
+      {/* Top Action Bar: Search, Receive Lot, Bulk CSV */}
       <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-[#765C4B] dark:text-[#B8A495] absolute left-3 top-3" />
@@ -152,6 +253,16 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {/* Receive Supplier Stock Lot Button */}
+          <button
+            type="button"
+            onClick={() => setShowLotModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 text-xs font-bold cursor-pointer shadow-xs transition-colors"
+          >
+            <Truck className="w-4 h-4" />
+            <span>+ Receive Supplier Lot (माल आया)</span>
+          </button>
+
           <button
             type="button"
             onClick={downloadSampleCsv}
@@ -159,6 +270,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
           >
             <Download className="w-4 h-4" /> Sample CSV
           </button>
+
           <label className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A4C2E] hover:bg-[#663C21] dark:bg-[#C68A5E] dark:hover:bg-[#B87B4F] px-3.5 py-2 text-xs font-bold text-white dark:text-[#140C07] cursor-pointer shadow-xs transition-colors">
             <Upload className="w-4 h-4" /> {t.bulkUpload}
             <input type="file" accept=".csv,.xlsx,.xls" onChange={handleBulkUpload} className="hidden" />
@@ -168,7 +280,7 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
 
       {/* Add single product */}
       <form onSubmit={handleAdd} className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-4 sm:p-5 space-y-3 shadow-xs">
-        <p className="text-sm font-bold text-[#231710] dark:text-[#FAF4EE]">Add New Product</p>
+        <p className="text-sm font-bold text-[#231710] dark:text-[#FAF4EE]">Add Single Product</p>
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
           <input
             type="text"
@@ -211,19 +323,81 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
         </div>
       </form>
 
+      {/* Inventory Filter Bar */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => setFilterMode('all')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+            filterMode === 'all'
+              ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07]'
+              : 'bg-[#EDE3D6] dark:bg-[#2C1A11] text-[#765C4B] dark:text-[#B8A495]'
+          }`}
+        >
+          All Items ({items.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterMode('in_stock')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+            filterMode === 'in_stock'
+              ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07]'
+              : 'bg-[#EDE3D6] dark:bg-[#2C1A11] text-[#765C4B] dark:text-[#B8A495]'
+          }`}
+        >
+          In Stock ({items.filter((i) => i.in_stock === 1 && i.stock_qty > 0).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterMode('low_stock')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+            filterMode === 'low_stock'
+              ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07]'
+              : 'bg-[#EDE3D6] dark:bg-[#2C1A11] text-[#765C4B] dark:text-[#B8A495]'
+          }`}
+        >
+          Low Stock &lt;10 ({items.filter((i) => i.stock_qty > 0 && i.stock_qty < 10).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterMode('dead_stock')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 ${
+            filterMode === 'dead_stock'
+              ? 'bg-rose-700 text-white'
+              : 'bg-[#EDE3D6] dark:bg-[#2C1A11] text-rose-800 dark:text-rose-300'
+          }`}
+        >
+          <ShieldAlert className="w-3.5 h-3.5" />
+          <span>⚠️ DeadStock / Less Frequently Bought ({items.filter((i) => i.do_not_reorder === 1 || (i.lot_number && i.stock_qty > 20)).length})</span>
+        </button>
+      </div>
+
       {/* Inventory Table/Cards */}
       <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] overflow-hidden shadow-xs">
         <div className="px-5 py-3 bg-[#EDE2D7] dark:bg-[#1A100B] border-b border-[#DFCEBF] dark:border-[#3D281E] flex justify-between text-xs font-bold text-[#765C4B] dark:text-[#B8A495] uppercase">
-          <span>{items.length} Products in Catalog</span>
-          <span>Tap Price / Stock / Toggle to Edit</span>
+          <span>{filteredItems.length} Products in View</span>
+          <span>Tap Price / Stock to Edit · Monitored for DeadStock</span>
         </div>
-        <div className="divide-y divide-[#DFCEBF]/50 dark:divide-[#3D281E]/60 max-h-[520px] overflow-y-auto">
-          {items.map((item) => (
+        <div className="divide-y divide-[#DFCEBF]/50 dark:divide-[#3D281E]/60 max-h-[560px] overflow-y-auto">
+          {filteredItems.map((item) => (
             <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F5ECE5]/70 dark:hover:bg-[#1A100B]/60">
-              <div className="min-w-[180px] flex-1">
-                <p className="font-bold text-[#231710] dark:text-[#FAF4EE] text-sm">{item.sku_name}</p>
+              <div className="min-w-[200px] flex-1 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="font-bold text-[#231710] dark:text-[#FAF4EE] text-sm">{item.sku_name}</p>
+                  {item.do_not_reorder === 1 && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-200 dark:bg-rose-950 text-rose-800 dark:text-rose-200 flex items-center gap-1">
+                      <Ban className="w-3 h-3" /> Do Not Reorder
+                    </span>
+                  )}
+                  {item.lot_number && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#EDE3D6] dark:bg-[#2C1A11] text-[#765C4B] dark:text-[#B8A495]">
+                      Lot: {item.lot_number}
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
                   {item.brand || 'Local'} · {item.category} · Pack: {item.pack_size} {item.unit}
+                  {item.supplier_name ? ` · Supplier: ${item.supplier_name}` : ''}
                 </p>
               </div>
 
@@ -270,6 +444,19 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
 
                 <button
                   type="button"
+                  onClick={() => handleToggleDoNotReorder(item)}
+                  className={`p-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                    item.do_not_reorder === 1
+                      ? 'text-rose-600 bg-rose-100 dark:bg-rose-950/60'
+                      : 'text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE3D6] dark:hover:bg-[#2C1A11]'
+                  }`}
+                  title={item.do_not_reorder === 1 ? 'Remove Do Not Reorder flag' : 'Flag as Do Not Reorder'}
+                >
+                  <Ban className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => handleDelete(item.id)}
                   className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg cursor-pointer"
                   title="Delete SKU"
@@ -281,6 +468,164 @@ export const InventoryManager: React.FC<Props> = ({ lang, storeId, onToast }) =>
           ))}
         </div>
       </div>
+
+      {/* MODAL: RECEIVE SUPPLIER STOCK LOT */}
+      {showLotModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#FAF6F0] dark:bg-[#22160F] rounded-3xl border border-[#DFCEBF] dark:border-[#3D281E] p-6 max-w-lg w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200">
+                  Supplier Delivery Intake
+                </span>
+                <h3 className="text-lg font-black text-[#231710] dark:text-[#FAF4EE] mt-1">
+                  Receive Supplier Stock Lot (सप्लायर से माल जोड़ें)
+                </h3>
+                <p className="text-xs text-[#765C4B] dark:text-[#B8A495]">
+                  Stock adds up immediately in inventory and starts being monitored for 7-day sales.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLotModal(false)}
+                className="w-8 h-8 rounded-full bg-[#EDE3D6] dark:bg-[#322016] flex items-center justify-center text-sm font-bold text-[#765C4B]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleReceiveLot} className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Supplier Name (सप्लायर का नाम):
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="suppliers-list"
+                    value={lotForm.supplier_name}
+                    onChange={(e) => setLotForm({ ...lotForm, supplier_name: e.target.value })}
+                    placeholder="e.g. Aashirvaad & ITC Staples Hub"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden font-bold"
+                  />
+                  <datalist id="suppliers-list">
+                    <option value="Aashirvaad & ITC Staples Hub" />
+                    <option value="Fortune Oil & Spices Depot" />
+                    <option value="Amul Dairy & Ice Cream Agency" />
+                    <option value="Shanta Ben Griha Udyog" />
+                    <option value="Local Produce Mandi" />
+                  </datalist>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Product SKU Name (सामान का नाम):
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={lotForm.sku_name}
+                    onChange={(e) => setLotForm({ ...lotForm, sku_name: e.target.value })}
+                    placeholder="e.g. Brooke Bond Red Label Tea or Maggi Noodles"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Quantity Received (कितना माल आया):
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={lotForm.quantity_received}
+                    onChange={(e) => setLotForm({ ...lotForm, quantity_received: Math.max(1, Number(e.target.value)) })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Unit (इकाई):
+                  </label>
+                  <select
+                    value={lotForm.unit}
+                    onChange={(e) => setLotForm({ ...lotForm, unit: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden font-bold"
+                  >
+                    <option value="packet">packet (पैकेट)</option>
+                    <option value="kg">kg (किलो)</option>
+                    <option value="g">g (ग्राम)</option>
+                    <option value="litre">litre (लीटर)</option>
+                    <option value="bottle">bottle (बोतल)</option>
+                    <option value="piece">piece (पीस)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Purchase Cost / Rate ₹ (लागत):
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    value={lotForm.purchase_cost}
+                    onChange={(e) => setLotForm({ ...lotForm, purchase_cost: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#231710] dark:text-[#FAF4EE] mb-1">
+                    Selling Price ₹ (बिक्री दाम):
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={lotForm.selling_price}
+                    onChange={(e) => setLotForm({ ...lotForm, selling_price: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] bg-[#F5ECE5] dark:bg-[#1A100B] text-[#231710] dark:text-[#FAF4EE] focus:outline-hidden font-bold"
+                  />
+                </div>
+              </div>
+
+              {/* Lot Summary Box */}
+              <div className="bg-[#EDE3D6] dark:bg-[#2C1A11] p-3 rounded-xl border border-[#DFCEBF] dark:border-[#3D281E] space-y-1">
+                <div className="flex justify-between font-bold">
+                  <span>Total Lot Value:</span>
+                  <strong className="text-emerald-700 dark:text-emerald-400">
+                    ₹{Number(lotForm.quantity_received) * Number(lotForm.selling_price)}
+                  </strong>
+                </div>
+                <p className="text-[10px] text-[#765C4B] dark:text-[#B8A495]">
+                  * This quantity will be added to existing inventory stock. If zero units are sold in 7 days, it will appear under DeadStock Inventory in Demand Insights.
+                </p>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowLotModal(false)}
+                  className="px-4 py-2 rounded-xl bg-[#EDE3D6] dark:bg-[#322016] text-[#765C4B] font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingLot}
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition shadow-xs disabled:opacity-50"
+                >
+                  {submittingLot ? 'Adding Lot...' : `Confirm & Add ${lotForm.quantity_received} Units`}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

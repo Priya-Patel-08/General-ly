@@ -29,6 +29,7 @@ import { EditableList } from './EditableList';
 import { StoreQuotesView } from './StoreQuotesView';
 import { OrderTrackingView } from './OrderTrackingView';
 import { GrihaUdyogBuyer } from './GrihaUdyogBuyer';
+import { FestivalDelightBuyer } from './FestivalDelightBuyer';
 
 interface Props {
   lang: UiLanguage;
@@ -44,11 +45,12 @@ const CATEGORY_CHIPS = [
   { id: 'tea', emoji: '☕', label: 'Tea & Spices', sample: '250 gram Tata tea aur 1 packet haldi' },
   { id: 'snacks', emoji: '🍪', label: 'Snacks & Biscuits', sample: '2 packet Maggi aur 1 packet Good Day' },
   { id: 'papad', emoji: '🫓', label: 'Ghar Ka Papad', sample: '2 packet Moong Dal Papad' },
+  { id: 'festive', emoji: '🪔', label: 'Festival Delight', sample: '1 box Kaju Katli aur 24 mitti ke diye' },
   { id: 'budget', emoji: '💰', label: 'Budget Basket', sample: 'Rs 1500 mein mahine ka rashan' },
 ];
 
 export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToast }) => {
-  const [tab, setTab] = useState<'voice' | 'stores' | 'orders' | 'udhaar' | 'papad'>('voice');
+  const [tab, setTab] = useState<'voice' | 'stores' | 'orders' | 'udhaar' | 'papad' | 'festive'>('voice');
   const [transcript, setTranscript] = useState(() => loadOfflineDraft()?.transcript || '');
   const [items, setItems] = useState<ParsedItem[]>(() => loadOfflineDraft()?.items || []);
   const [budgetSummary, setBudgetSummary] = useState<string | null>(null);
@@ -286,6 +288,10 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       setTab('papad');
       return;
     }
+    if (catId === 'festive') {
+      setTab('festive');
+      return;
+    }
     setTranscript(clip);
     handleParseTranscript(clip);
     setTab('voice');
@@ -341,7 +347,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
       </div>
 
       {/* Navigation Step Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 bg-[#EDE2D7] dark:bg-[#1A100B] p-1.5 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E] shadow-xs">
         <button
           type="button"
           onClick={() => setTab('voice')}
@@ -399,7 +405,7 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         <button
           type="button"
           onClick={() => setTab('papad')}
-          className={`col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             tab === 'papad'
               ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
               : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
@@ -407,6 +413,18 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
         >
           <span>🫓</span>
           <span>5. Griha Udyog</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('festive')}
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            tab === 'festive'
+              ? 'bg-[#7A4C2E] dark:bg-[#C68A5E] text-white dark:text-[#140C07] shadow-xs'
+              : 'text-[#765C4B] dark:text-[#B8A495] hover:text-[#231710] dark:hover:text-[#FAF4EE]'
+          }`}
+        >
+          <span>🪔</span>
+          <span>6. Festival Delight</span>
         </button>
       </div>
 
@@ -578,6 +596,19 @@ export const CustomerApp: React.FC<Props> = ({ lang, user, defaultAddress, onToa
           onAddToBasket={(item) => {
             setItems((prev) => [...prev, item]);
           }}
+        />
+      )}
+
+      {/* Tab 6: Festival Delight (Festive Sweets & Specials) */}
+      {tab === 'festive' && (
+        <FestivalDelightBuyer
+          lang={lang}
+          onAddItemToList={(item) => {
+            setItems((prev) => [...prev, item]);
+          }}
+          onProceedToStores={handleProceedToStores}
+          onToast={onToast}
+          cartItemCount={items.length}
         />
       )}
 

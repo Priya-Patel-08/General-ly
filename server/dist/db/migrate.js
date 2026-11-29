@@ -33,6 +33,47 @@ export function runMigrations(db = getDb()) {
         const grihaSql = fs.readFileSync(grihaPath, 'utf-8');
         db.exec(grihaSql);
     }
+    // Apply 007 DeadStock Inventory & Supplier Stock Lots schema migration
+    const deadStockPath = path.resolve(__dirname, '../../../database/migrations/007_deadstock_inventory.sql');
+    if (fs.existsSync(deadStockPath)) {
+        const deadStockSql = fs.readFileSync(deadStockPath, 'utf-8');
+        db.exec(deadStockSql);
+    }
+    // Apply 008 Festive Demand & Festival Delight schema migration
+    const festivePath = path.resolve(__dirname, '../../../database/migrations/008_festive_seasons.sql');
+    if (fs.existsSync(festivePath)) {
+        const festiveSql = fs.readFileSync(festivePath, 'utf-8');
+        db.exec(festiveSql);
+    }
+    // Ensure store_inventory has deadstock and supplier lot columns
+    try {
+        const invCols = db.prepare('PRAGMA table_info(store_inventory)').all();
+        const invColNames = new Set(invCols.map((c) => c.name));
+        if (!invColNames.has('supplier_name')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN supplier_name TEXT DEFAULT NULL');
+        }
+        if (!invColNames.has('supplier_id')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN supplier_id TEXT DEFAULT NULL');
+        }
+        if (!invColNames.has('last_stocked_at')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN last_stocked_at TEXT DEFAULT NULL');
+        }
+        if (!invColNames.has('lot_number')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN lot_number TEXT DEFAULT NULL');
+        }
+        if (!invColNames.has('purchase_cost')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN purchase_cost REAL DEFAULT 0.0');
+        }
+        if (!invColNames.has('dead_stock_flagged')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN dead_stock_flagged INTEGER DEFAULT 0');
+        }
+        if (!invColNames.has('do_not_reorder')) {
+            db.exec('ALTER TABLE store_inventory ADD COLUMN do_not_reorder INTEGER DEFAULT 0');
+        }
+    }
+    catch {
+        // ignore if table structure check fails
+    }
     // Ensure orders table has previous_udhaar and total_with_udhaar columns
     try {
         const orderCols = db.prepare('PRAGMA table_info(orders)').all();
