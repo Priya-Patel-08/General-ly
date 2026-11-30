@@ -56,6 +56,7 @@ export const TRANSLATIONS = {
     grihaUdyogSourcing: 'Griha Udyog Sourcing',
     festivalDelight: 'Festival Delight',
     festivalDemand: 'Festival Demand',
+    walkInVoiceOrder: 'Walk-in Voice Order',
   },
   hi: {
     appName: 'General-ly',
@@ -112,5 +113,6 @@ export const TRANSLATIONS = {
     grihaUdyogSourcing: 'गृह उद्योग थोक खरीद',
     festivalDelight: 'त्योहार डिलाइट (मिठाई व पकवान)',
     festivalDemand: 'त्योहार मांग (हाई-मार्जिन स्टॉक)',
+    walkInVoiceOrder: 'काउंटर बोलकर ऑर्डर',
   },
 } as const;

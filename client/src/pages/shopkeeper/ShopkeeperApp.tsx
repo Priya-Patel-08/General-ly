@@ -205,7 +205,16 @@ export const ShopkeeperApp: React.FC<Props> = ({ lang, userId, onToast }) => {
         </button>
       </div>
 
-      {tab === 'orders' && <OrderQueue lang={lang} orders={storeOrders} onRefresh={loadOrders} onToast={onToast} />}
+      {tab === 'orders' && (
+        <OrderQueue
+          lang={lang}
+          orders={storeOrders}
+          onRefresh={loadOrders}
+          onToast={onToast}
+          storeId={activeStore.id}
+          storeName={activeStore.name}
+        />
+      )}
       {tab === 'inventory' && <InventoryManager lang={lang} storeId={activeStore.id} onToast={onToast} />}
       {tab === 'insights' && <DemandInsights storeId={activeStore.id} />}
       {tab === 'festive' && (

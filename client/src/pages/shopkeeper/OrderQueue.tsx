@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
-import { BellRing, Check, X, Package, Truck, ShoppingBag, CheckCheck } from 'lucide-react';
+import { BellRing, Check, X, Package, Truck, ShoppingBag, CheckCheck, Mic } from 'lucide-react';
 import { apiFetch, type Order } from '../../lib/api';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TRANSLATIONS, type UiLanguage } from '../../i18n/translations';
+import { WalkInVoiceOrderView } from './WalkInVoiceOrderView';
 
 interface Props {
   lang: UiLanguage;
   orders: Order[];
   onRefresh: () => Promise<void>;
   onToast: (msg: string) => void;
+  storeId?: string;
+  storeName?: string;
 }
 
-export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }) => {
+export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast, storeId, storeName }) => {
   const t = TRANSLATIONS[lang];
+  const [viewMode, setViewMode] = useState<'queue' | 'walkin'>('queue');
   const [draftEdits, setDraftEdits] = useState<
     Record<
       string,
@@ -107,8 +111,61 @@ export const OrderQueue: React.FC<Props> = ({ lang, orders, onRefresh, onToast }
 
   const newCount = orders.filter((o) => o.status === 'new').length;
 
+  if (viewMode === 'walkin' && storeId) {
+    return (
+      <WalkInVoiceOrderView
+        lang={lang}
+        storeId={storeId}
+        storeName={storeName}
+        onOrderCreated={async () => {
+          await onRefresh();
+        }}
+        onBackToQueue={() => setViewMode('queue')}
+        onToast={onToast}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
+      {/* Top Walk-in Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF6F0] dark:bg-[#22160F] p-3 rounded-2xl border border-[#DFCEBF] dark:border-[#3D281E]">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode('queue')}
+            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              viewMode === 'queue'
+                ? 'bg-[#7A4C2E] text-white dark:bg-[#C68A5E] dark:text-[#140C07] shadow-xs'
+                : 'text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#1A100B]'
+            }`}
+          >
+            📋 {lang === 'hi' ? 'ऑनलाइन ऑर्डर्स' : 'Incoming Orders'} ({orders.length})
+          </button>
+          {storeId && (
+            <button
+              type="button"
+              onClick={() => setViewMode('walkin')}
+              className="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#765C4B] dark:text-[#B8A495] hover:bg-[#EDE2D7] dark:hover:bg-[#1A100B] transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Mic className="w-3.5 h-3.5 text-[#7A4C2E] dark:text-[#C68A5E]" />
+              {lang === 'hi' ? 'वॉक-इन वॉइस बिलिंग' : 'Walk-in Voice Billing'}
+            </button>
+          )}
+        </div>
+
+        {storeId && (
+          <button
+            type="button"
+            onClick={() => setViewMode('walkin')}
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-[#7A4C2E] hover:bg-[#633D24] text-white dark:bg-[#C68A5E] dark:hover:bg-[#B3784E] dark:text-[#140C07] font-bold text-xs sm:text-sm rounded-xl transition-all shadow-xs cursor-pointer"
+          >
+            <Mic className="w-4 h-4 animate-pulse" />
+            {lang === 'hi' ? '+ नया वॉक-इन वॉइस ऑर्डर' : '+ New Walk-in Voice Order'}
+          </button>
+        )}
+      </div>
+
       {newCount > 0 && (
         <div className="rounded-2xl bg-amber-100 border border-amber-300 px-4 py-3 flex items-center gap-2.5 text-amber-950 font-bold text-sm">
           <BellRing className="w-5 h-5 text-amber-700 animate-bounce" />
