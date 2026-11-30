@@ -1,4 +1,4 @@
-# Voice Kirana — बोलो और मंगाओ
+# General-ly — बोलो और मंगाओ
 
 A production-quality MVP of **Voice Kirana**, a voice-based smart grocery ordering platform connecting everyday customers (including users uncomfortable typing) with nearby neighbourhood Kirana stores.
 
